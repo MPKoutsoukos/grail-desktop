@@ -8,8 +8,8 @@ ads and no tracking.
 
 Get the latest build from the [Releases page](https://github.com/MPKoutsoukos/grail-desktop/releases/latest):
 
-- **Windows:** `-windows-setup.exe` or `.msi`
-- **Linux:** `.deb` or `.AppImage`
+**Download:** the latest version is on the [Releases page](https://github.com/MPKoutsoukos/grail-desktop/releases/latest):
+the Windows installer (`-windows-setup.exe`, or the `.msi`) and Linux packages (`.deb`, `.AppImage`).
 
 The Windows installer isn't code-signed yet, so SmartScreen may warn about it. Choose **More info → Run anyway**.
 
