@@ -5,14 +5,25 @@ export type { Theme, ThemeColors } from '@grail/core'
 // modifiers keep working). The themes themselves live in @grail/core.
 
 const VAR: Record<keyof ThemeColors, string> = {
-  ink: '--ink', inkSurface: '--ink-surface', inkSurface2: '--ink-surface2',
-  paper: '--paper', paperDim: '--paper-dim', paperDimmer: '--paper-dimmer',
-  accent: '--accent', accentLight: '--accent-light',
+  ink: '--ink',
+  inkSurface: '--ink-surface',
+  inkSurface2: '--ink-surface2',
+  paper: '--paper',
+  paperDim: '--paper-dim',
+  paperDimmer: '--paper-dimmer',
+  accent: '--accent',
+  accentLight: '--accent-light',
 }
 
 function hexToChannels(hex: string): string {
   const h = hex.replace('#', '')
-  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
+  const full =
+    h.length === 3
+      ? h
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : h
   const n = parseInt(full, 16)
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
 }

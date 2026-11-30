@@ -1,7 +1,14 @@
 // The desktop app's FileStores: a real folder through Tauri, or IndexedDB for
 // the web build. Notes, sync and everything else sit on @grail/core's FileStore.
 
-import { parseFrontmatter, stringifyFrontmatter, dataUrlToBytes, extForMime, writeText, type FileStore } from '@grail/core'
+import {
+  parseFrontmatter,
+  stringifyFrontmatter,
+  dataUrlToBytes,
+  extForMime,
+  writeText,
+  type FileStore,
+} from '@grail/core'
 import type { HomeFolder } from './folder'
 
 // --------------------------------------------------------------- IndexedDB ---
@@ -32,8 +39,12 @@ function idbStore(): FileStore {
       if (!v) throw new Error(`not found: ${name}`)
       return v
     },
-    write: async (name, data) => { await tx('readwrite', (s) => s.put(data, name)) },
-    remove: async (name) => { await tx('readwrite', (s) => s.delete(name)) },
+    write: async (name, data) => {
+      await tx('readwrite', (s) => s.put(data, name))
+    },
+    remove: async (name) => {
+      await tx('readwrite', (s) => s.delete(name))
+    },
   }
 }
 
@@ -57,7 +68,8 @@ async function migrateLocalStorage(store: FileStore) {
         }
       }
       await writeText(store, `${id}.md`, stringifyFrontmatter(data, body))
-    } else if (k.startsWith('grail_scene_')) await writeText(store, `${k.slice('grail_scene_'.length)}.scene.json`, raw)
+    } else if (k.startsWith('grail_scene_'))
+      await writeText(store, `${k.slice('grail_scene_'.length)}.scene.json`, raw)
     else if (k === 'grail_review_state') await writeText(store, 'grail-review.json', raw)
     else if (k === 'grail_settings') await writeText(store, 'grail-settings.json', raw)
     else if (k === 'grail_views') await writeText(store, 'grail-views.json', raw)
@@ -75,7 +87,11 @@ async function tauriStore(c: HomeFolder): Promise<FileStore> {
   const dir = abs ? c.value! : 'grail-home'
   const p = (name: string) => `${dir}/${name}`
   // A new home (the default Documents/grail, or a folder typed in) may not exist yet.
-  try { if (!(await fs.exists(dir, opts))) await fs.mkdir(dir, { ...opts, recursive: true }) } catch { /* exists, or the error shows on first read */ }
+  try {
+    if (!(await fs.exists(dir, opts))) await fs.mkdir(dir, { ...opts, recursive: true })
+  } catch {
+    /* exists, or the error shows on first read */
+  }
   // Atomic replace: a crash mid-write never leaves a half-written note.
   const replace = async (name: string, write: (tmp: string) => Promise<void>) => {
     const tmp = p(`.${name}.grail-tmp`)
@@ -86,14 +102,22 @@ async function tauriStore(c: HomeFolder): Promise<FileStore> {
     list: async () => (await fs.readDir(dir, opts)).filter((e) => e.isFile).map((e) => e.name),
     read: (name) => fs.readFile(p(name), opts),
     write: (name, data) => replace(name, (tmp) => fs.writeFile(tmp, data, opts)),
-    remove: async (name) => { try { await fs.remove(p(name), opts) } catch { /* gone */ } },
+    remove: async (name) => {
+      try {
+        await fs.remove(p(name), opts)
+      } catch {
+        /* gone */
+      }
+    },
     readText: (name) => fs.readTextFile(p(name), opts),
     writeText: (name, data) => replace(name, (tmp) => fs.writeTextFile(tmp, data, opts)),
     stat: async (name) => {
       try {
         const s = await fs.stat(p(name), opts)
         return { size: s.size, mtime: s.mtime ? s.mtime.getTime() : 0 }
-      } catch { return null }
+      } catch {
+        return null
+      }
     },
   }
 }

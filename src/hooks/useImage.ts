@@ -12,13 +12,22 @@ export function useImage(name: string | undefined): string | null {
   const [bump, setBump] = useState(0)
   useEffect(() => {
     if (!home || !name) return
-    return home.onRemote((names) => { if (names.includes(name)) setBump((b) => b + 1) })
+    return home.onRemote((names) => {
+      if (names.includes(name)) setBump((b) => b + 1)
+    })
   }, [home, name])
   useEffect(() => {
     if (!home || !name) return
     let cancelled = false
-    home.loadImage(name).then((src) => { if (!cancelled) setLoaded({ name, src }) }).catch(() => {})
-    return () => { cancelled = true }
+    home
+      .loadImage(name)
+      .then((src) => {
+        if (!cancelled) setLoaded({ name, src })
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
   }, [home, name, bump])
   return loaded && loaded.name === name ? loaded.src : null
 }

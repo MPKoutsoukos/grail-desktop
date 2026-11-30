@@ -14,13 +14,25 @@ export type Preview = { title: string; description: string; site: string; image:
 /** A bare web address in text (trailing punctuation stays out of it). */
 const URL_RE = /https?:\/\/[^\s<>()[\]"'`]+[^\s<>()[\]"'`.,;:!?]/g
 const urlsIn = (text: string) => [...new Set([...text.matchAll(URL_RE)].map((m) => m[0]))]
-const siteOf = (url: string) => (/^https?:\/\/([^/?#:]+)/i.exec(url)?.[1] ?? url).replace(/^www\./i, '').toLowerCase()
+const siteOf = (url: string) =>
+  (/^https?:\/\/([^/?#:]+)/i.exec(url)?.[1] ?? url).replace(/^www\./i, '').toLowerCase()
 const originOf = (url: string) => /^(https?:\/\/[^/?#]+)/i.exec(url)?.[1] ?? ''
 
 // ---------- "Always" or ask: the setting, given by the app ----------
 
-const Ctx = createContext<{ always: boolean; setAlways: (v: boolean) => void }>({ always: false, setAlways: () => {} })
-export function PreviewsProvider({ always, setAlways, children }: { always: boolean; setAlways: (v: boolean) => void; children: ReactNode }) {
+const Ctx = createContext<{ always: boolean; setAlways: (v: boolean) => void }>({
+  always: false,
+  setAlways: () => {},
+})
+export function PreviewsProvider({
+  always,
+  setAlways,
+  children,
+}: {
+  always: boolean
+  setAlways: (v: boolean) => void
+  children: ReactNode
+}) {
   return <Ctx.Provider value={{ always, setAlways }}>{children}</Ctx.Provider>
 }
 
@@ -31,12 +43,22 @@ const MAX_PICTURE = 600 * 1024
 const listeners = new Set<() => void>()
 
 function all(): Record<string, Preview> {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') } catch { return {} }
+  try {
+    return JSON.parse(localStorage.getItem(KEY) ?? '{}')
+  } catch {
+    return {}
+  }
 }
 function keep(url: string, p: Preview) {
   const next = { ...all(), [url]: p }
-  try { localStorage.setItem(KEY, JSON.stringify(next)) } catch {
-    try { localStorage.setItem(KEY, JSON.stringify({ ...next, [url]: { ...p, image: null } })) } catch { /* full */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next))
+  } catch {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ ...next, [url]: { ...p, image: null } }))
+    } catch {
+      /* full */
+    }
   }
   listeners.forEach((f) => f())
 }
@@ -51,14 +73,24 @@ const get = (url: string, init: RequestInit = {}) => {
 
 async function picture(pageUrl: string, src: string | null | undefined): Promise<string | null> {
   if (!src) return null
-  const abs = src.startsWith('//') ? `https:${src}` : src.startsWith('/') ? originOf(pageUrl) + src
-    : /^https?:/i.test(src) ? src : `${originOf(pageUrl)}/${src}`
+  const abs = src.startsWith('//')
+    ? `https:${src}`
+    : src.startsWith('/')
+      ? originOf(pageUrl) + src
+      : /^https?:/i.test(src)
+        ? src
+        : `${originOf(pageUrl)}/${src}`
   try {
     const r = await get(abs)
     if (!r.ok) return null
     const blob = await r.blob()
     if (blob.size > MAX_PICTURE || !blob.type.startsWith('image/')) return null
-    return await new Promise<string>((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result)); f.onerror = rej; f.readAsDataURL(blob) })
+    return await new Promise<string>((res, rej) => {
+      const f = new FileReader()
+      f.onload = () => res(String(f.result))
+      f.onerror = rej
+      f.readAsDataURL(blob)
+    })
   } catch {
     return null
   }
@@ -79,12 +111,21 @@ async function fetchPreview(url: string): Promise<Preview> {
     const r = await get(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`)
     if (r.ok) {
       const j = await r.json()
-      return { title: String(j.title ?? ''), description: String(j.author_name ?? ''), site: 'YouTube', image: await picture(url, j.thumbnail_url), at: Date.now() }
+      return {
+        title: String(j.title ?? ''),
+        description: String(j.author_name ?? ''),
+        site: 'YouTube',
+        image: await picture(url, j.thumbnail_url),
+        at: Date.now(),
+      }
     }
   }
-  const r = await get(url, { headers: { Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en' } })
+  const r = await get(url, {
+    headers: { Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en' },
+  })
   if (!r.ok) throw new Error(`The page answered ${r.status}`)
-  if ((r.headers.get('content-type') ?? '').startsWith('image/')) return { title: '', description: '', site, image: await picture(url, url), at: Date.now() }
+  if ((r.headers.get('content-type') ?? '').startsWith('image/'))
+    return { title: '', description: '', site, image: await picture(url, url), at: Date.now() }
   // Parsed as an inert document: nothing in it runs, loads or touches the app.
   const doc = new DOMParser().parseFromString((await r.text()).slice(0, 500_000), 'text/html')
   return {
@@ -101,7 +142,13 @@ async function fetchPreview(url: string): Promise<Preview> {
 export function LinkCards({ text }: { text: string }) {
   const urls = urlsIn(text).slice(0, 5)
   if (!urls.length) return null
-  return <div className="mt-4 space-y-2">{urls.map((u) => <LinkCard key={u} url={u} />)}</div>
+  return (
+    <div className="mt-4 space-y-2">
+      {urls.map((u) => (
+        <LinkCard key={u} url={u} />
+      ))}
+    </div>
+  )
 }
 
 function LinkCard({ url }: { url: string }) {
@@ -115,14 +162,22 @@ function LinkCard({ url }: { url: string }) {
   useEffect(() => {
     const refresh = () => setP(all()[url] ?? null)
     listeners.add(refresh)
-    return () => { listeners.delete(refresh) }
+    return () => {
+      listeners.delete(refresh)
+    }
   }, [url])
 
   const go = async () => {
-    setAsking(false); setBusy(true); setError(null)
-    try { keep(url, await fetchPreview(url)) } catch (e) {
+    setAsking(false)
+    setBusy(true)
+    setError(null)
+    try {
+      keep(url, await fetchPreview(url))
+    } catch (e) {
       setError(e instanceof Error && e.name !== 'AbortError' ? e.message : 'The page didn’t answer')
-    } finally { setBusy(false) }
+    } finally {
+      setBusy(false)
+    }
   }
   // (started on the next tick, not inside the effect itself)
   useEffect(() => {
@@ -133,11 +188,18 @@ function LinkCard({ url }: { url: string }) {
 
   if (p) {
     return (
-      <a href={url} target="_blank" rel="noreferrer" className="card block overflow-hidden transition hover:border-ink-surface2">
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        className="card block overflow-hidden transition hover:border-ink-surface2"
+      >
         {p.image && <img src={p.image} alt="" className="aspect-[1.91] w-full object-cover" />}
         <div className="space-y-1 p-3">
           <p className="eyebrow">{p.site}</p>
-          {p.title && <p className="line-clamp-2 font-serif text-[17px] leading-snug text-paper">{p.title}</p>}
+          {p.title && (
+            <p className="line-clamp-2 font-serif text-[17px] leading-snug text-paper">{p.title}</p>
+          )}
           {p.description && <p className="line-clamp-2 text-sm text-paper-dim">{p.description}</p>}
         </div>
       </a>
@@ -149,10 +211,16 @@ function LinkCard({ url }: { url: string }) {
         <Icon.link size={18} className="shrink-0 text-paper-dimmer" />
         <a href={url} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
           <span className="block text-sm text-paper">{site}</span>
-          <span className={`block truncate text-xs ${error ? 'text-red-400' : 'text-paper-dimmer'}`}>{error ?? url}</span>
+          <span className={`block truncate text-xs ${error ? 'text-red-400' : 'text-paper-dimmer'}`}>
+            {error ?? url}
+          </span>
         </a>
         {!asking && (
-          <button className="btn-quiet h-9 min-h-0 shrink-0 px-3 text-sm" disabled={busy} onClick={() => (error ? void go() : setAsking(true))}>
+          <button
+            className="btn-quiet h-9 min-h-0 shrink-0 px-3 text-sm"
+            disabled={busy}
+            onClick={() => (error ? void go() : setAsking(true))}
+          >
             {busy ? <Icon.spinner size={16} className="animate-spin" /> : <Icon.eye size={16} />}
             {busy ? 'Fetching…' : error ? 'Try again' : 'Preview'}
           </button>
@@ -160,11 +228,26 @@ function LinkCard({ url }: { url: string }) {
       </div>
       {asking && (
         <div className="mt-3 border-t border-ink-surface2 pt-3 text-sm text-paper-dim">
-          <p className="mb-3">grail will fetch this page from <span className="text-paper">{site}</span> to show its title and picture. It only goes online when you ask, and sends nothing but the request for that page.</p>
+          <p className="mb-3">
+            grail will fetch this page from <span className="text-paper">{site}</span> to show its title and
+            picture. It only goes online when you ask, and sends nothing but the request for that page.
+          </p>
           <div className="flex flex-wrap gap-2">
-            <button className="btn-quiet h-9 min-h-0 px-3" onClick={() => void go()}>Show</button>
-            <button className="btn-quiet h-9 min-h-0 px-3" onClick={() => { setAlways(true); void go() }}>Always</button>
-            <button className="h-9 px-3 text-paper-dimmer hover:text-paper" onClick={() => setAsking(false)}>Cancel</button>
+            <button className="btn-quiet h-9 min-h-0 px-3" onClick={() => void go()}>
+              Show
+            </button>
+            <button
+              className="btn-quiet h-9 min-h-0 px-3"
+              onClick={() => {
+                setAlways(true)
+                void go()
+              }}
+            >
+              Always
+            </button>
+            <button className="h-9 px-3 text-paper-dimmer hover:text-paper" onClick={() => setAsking(false)}>
+              Cancel
+            </button>
           </div>
         </div>
       )}

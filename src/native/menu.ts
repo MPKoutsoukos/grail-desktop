@@ -9,9 +9,13 @@ export type MenuEntry = { label: string; action: () => void; enabled?: boolean }
 export async function contextMenu(entries: MenuEntry[]): Promise<boolean> {
   if (!IS_TAURI) return false
   const { Menu, MenuItem, PredefinedMenuItem } = await import('@tauri-apps/api/menu')
-  const items = await Promise.all(entries.map((e) => (e === 'separator'
-    ? PredefinedMenuItem.new({ item: 'Separator' })
-    : MenuItem.new({ text: e.label, enabled: e.enabled ?? true, action: () => e.action() }))))
+  const items = await Promise.all(
+    entries.map((e) =>
+      e === 'separator'
+        ? PredefinedMenuItem.new({ item: 'Separator' })
+        : MenuItem.new({ text: e.label, enabled: e.enabled ?? true, action: () => e.action() }),
+    ),
+  )
   const menu = await Menu.new({ items })
   await menu.popup()
   return true

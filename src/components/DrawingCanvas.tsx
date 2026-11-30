@@ -3,12 +3,33 @@ import { Stage, Layer, Line, Rect, Ellipse, Image as KonvaImage } from 'react-ko
 import Konva from 'konva'
 import type { Note } from '../types'
 import {
-  DRAWING_COLORS, DRAWING_PAPER, DRAWING_SIZES, fitScene, newElementId, normalizeElement, parseScene, sceneSize,
-  type Scene, type SceneElement as El, type Tool,
+  DRAWING_COLORS,
+  DRAWING_PAPER,
+  DRAWING_SIZES,
+  fitScene,
+  newElementId,
+  normalizeElement,
+  parseScene,
+  sceneSize,
+  type Scene,
+  type SceneElement as El,
+  type Tool,
   isDeleted,
 } from '@grail/core'
 import { useLatest } from '../hooks/useLatest'
-import { Eraser, Minus, Pencil, Redo2, RectangleHorizontal, Circle, ImagePlus, Trash2, Undo2, ArrowLeft, BrushCleaning } from 'lucide-react'
+import {
+  Eraser,
+  Minus,
+  Pencil,
+  Redo2,
+  RectangleHorizontal,
+  Circle,
+  ImagePlus,
+  Trash2,
+  Undo2,
+  ArrowLeft,
+  BrushCleaning,
+} from 'lucide-react'
 import { STROKE } from '../ui/icons'
 
 // Render the canvas at 1x instead of the device pixel ratio (2–3x on phones).
@@ -74,7 +95,14 @@ const Shape = memo(function Shape({ el }: { el: El }) {
   }
 })
 
-export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelete, onClose }: DrawingCanvasProps) {
+export function DrawingCanvas({
+  note,
+  loadDrawing,
+  loadScene,
+  onPersist,
+  onDelete,
+  onClose,
+}: DrawingCanvasProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<Konva.Stage>(null)
   const drawing = useRef(false)
@@ -138,13 +166,17 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
         if (cancelled) return
         setBackground(src)
         const img = new window.Image()
-        img.onload = () => { if (!cancelled) setDims({ w: img.naturalWidth, h: img.naturalHeight }) }
+        img.onload = () => {
+          if (!cancelled) setDims({ w: img.naturalWidth, h: img.naturalHeight })
+        }
         img.src = src
       } else {
         setDims({ ...sizeRef.current })
       }
     })()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
     // Load once per note open. Deliberately NOT keyed on note.drawingPath: it
     // changes after the first save, and reloading then would collapse the undo
     // stack mid-edit.
@@ -178,7 +210,7 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
         ? { id: uid(), tool, stroke, strokeWidth: width, points: [p.x, p.y] }
         : tool === 'line'
           ? { id: uid(), tool, stroke, strokeWidth: width, points: [p.x, p.y, p.x, p.y] }
-          : { id: uid(), tool, stroke, strokeWidth: width, x: p.x, y: p.y, width: 0, height: 0 }
+          : { id: uid(), tool, stroke, strokeWidth: width, x: p.x, y: p.y, width: 0, height: 0 },
     )
   }
 
@@ -199,7 +231,10 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
   }
 
   const onUp = () => {
-    if (!drawing.current || !draft) { drawing.current = false; return }
+    if (!drawing.current || !draft) {
+      drawing.current = false
+      return
+    }
     drawing.current = false
     commit([...elements, normalize(draft)])
     setDraft(null)
@@ -209,7 +244,10 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
     const file = e.target.files?.[0]
     if (!file) return
     const reader = new FileReader()
-    reader.onload = () => { setBackground(reader.result as string); dirty.current = true }
+    reader.onload = () => {
+      setBackground(reader.result as string)
+      dirty.current = true
+    }
     reader.readAsDataURL(file)
     e.target.value = ''
   }
@@ -226,7 +264,13 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
       })
       // The preview is the scene at its own size, whatever the window's.
-      const png = stage.toDataURL({ x: fit.x, y: fit.y, width: dims.w * fit.scale, height: dims.h * fit.scale, pixelRatio: 1 / fit.scale })
+      const png = stage.toDataURL({
+        x: fit.x,
+        y: fit.y,
+        width: dims.w * fit.scale,
+        height: dims.h * fit.scale,
+        pixelRatio: 1 / fit.scale,
+      })
       const scene: Scene = { width: dims.w, height: dims.h, background, elements }
       await onPersist({ ...note, title }, png, JSON.stringify(scene))
       dirty.current = false
@@ -255,7 +299,9 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
   const persistRef = useLatest(persist)
   useEffect(() => {
     if (!dirty.current && title === note.title) return
-    const t = setTimeout(() => { persistRef.current() }, 800)
+    const t = setTimeout(() => {
+      persistRef.current()
+    }, 800)
     return () => clearTimeout(t)
   }, [history, step, background, title, note.title, persistRef])
 
@@ -264,21 +310,31 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
   useEffect(() => {
     // Deliberately reads the latest persist at unmount time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    return () => { if (dirty.current) void persistRef.current() }
+    return () => {
+      if (dirty.current) void persistRef.current()
+    }
   }, [persistRef])
 
   const remove = () => {
     const ask = isDeleted(note)
       ? 'This drawing is already in #deleted. Delete it for good? It can’t be brought back.'
       : 'Delete this drawing? It moves to #deleted: hidden everywhere, but search #deleted to find it again.'
-    if (confirm(ask)) { onDelete(note.id); onClose() }
+    if (confirm(ask)) {
+      onDelete(note.id)
+      onClose()
+    }
   }
 
   const iconBtn = 'grid h-10 w-10 place-items-center rounded-xl transition-colors'
   return (
     <div className="flex h-[100dvh] flex-col bg-ink text-paper view-enter">
-      <header className="flex items-center gap-1 px-2 pb-1" style={{ paddingTop: 'calc(var(--safe-top) + 0.5rem)' }}>
-        <button onClick={done} aria-label="Back" className="icon-btn"><ArrowLeft size={20} strokeWidth={STROKE} /></button>
+      <header
+        className="flex items-center gap-1 px-2 pb-1"
+        style={{ paddingTop: 'calc(var(--safe-top) + 0.5rem)' }}
+      >
+        <button onClick={done} aria-label="Back" className="icon-btn">
+          <ArrowLeft size={20} strokeWidth={STROKE} />
+        </button>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -288,10 +344,15 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
         <span className={`px-2 text-xs ${saveError ? 'text-red-400' : 'text-paper-dimmer'}`}>
           {saveError ?? (saving ? 'Saving…' : 'Saved')}
         </span>
-        <button onClick={remove} aria-label="Delete" className="icon-btn hover:text-red-400"><Trash2 size={20} strokeWidth={STROKE} /></button>
+        <button onClick={remove} aria-label="Delete" className="icon-btn hover:text-red-400">
+          <Trash2 size={20} strokeWidth={STROKE} />
+        </button>
       </header>
 
-      <div ref={wrapRef} className="mx-3 flex-1 overflow-hidden rounded-3xl border border-ink-surface2 bg-ink-surface/40 shadow-lift">
+      <div
+        ref={wrapRef}
+        className="mx-3 flex-1 overflow-hidden rounded-3xl border border-ink-surface2 bg-ink-surface/40 shadow-lift"
+      >
         {size.w > 0 && fit && dims && (
           <Stage
             ref={stageRef}
@@ -307,21 +368,38 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
               <Rect x={0} y={0} width={dims.w} height={dims.h} fill={INK} cornerRadius={4 / fit.scale} />
               {bgImg && background && <KonvaImage image={bgImg} width={dims.w} height={dims.h} />}
             </Layer>
-            <Layer x={fit.x} y={fit.y} scaleX={fit.scale} scaleY={fit.scale}
-              clipX={0} clipY={0} clipWidth={dims.w} clipHeight={dims.h}>
-              {elements.map((el) => <Shape key={el.id} el={el} />)}
+            <Layer
+              x={fit.x}
+              y={fit.y}
+              scaleX={fit.scale}
+              scaleY={fit.scale}
+              clipX={0}
+              clipY={0}
+              clipWidth={dims.w}
+              clipHeight={dims.h}
+            >
+              {elements.map((el) => (
+                <Shape key={el.id} el={el} />
+              ))}
               {draft && <Shape el={draft} />}
             </Layer>
           </Stage>
         )}
       </div>
 
-      <div className="mx-3 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-ink-surface p-2"
-        style={{ marginBottom: 'calc(var(--safe-bottom) + 0.75rem)' }}>
+      <div
+        className="mx-3 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-ink-surface p-2"
+        style={{ marginBottom: 'calc(var(--safe-bottom) + 0.75rem)' }}
+      >
         <div className="flex items-center gap-0.5">
           {TOOLS.map(({ tool: t, icon: I, label }) => (
-            <button key={t} onClick={() => setTool(t)} aria-label={label} title={label}
-              className={`${iconBtn} ${tool === t ? 'bg-accent text-[#fffaf2]' : 'text-paper-dim hover:bg-ink-surface2'}`}>
+            <button
+              key={t}
+              onClick={() => setTool(t)}
+              aria-label={label}
+              title={label}
+              className={`${iconBtn} ${tool === t ? 'bg-accent text-[#fffaf2]' : 'text-paper-dim hover:bg-ink-surface2'}`}
+            >
               <I size={19} strokeWidth={STROKE} />
             </button>
           ))}
@@ -329,28 +407,69 @@ export function DrawingCanvas({ note, loadDrawing, loadScene, onPersist, onDelet
         <span className="h-6 w-px bg-ink-surface2" />
         <div className="flex items-center gap-1.5">
           {COLORS.map((c) => (
-            <button key={c} onClick={() => { setColor(c); if (tool === 'eraser') setTool('pen') }} aria-label={`Color ${c}`}
+            <button
+              key={c}
+              onClick={() => {
+                setColor(c)
+                if (tool === 'eraser') setTool('pen')
+              }}
+              aria-label={`Color ${c}`}
               style={{ backgroundColor: c }}
-              className={`h-7 w-7 rounded-full border border-black/30 transition-transform ${color === c && tool !== 'eraser' ? 'scale-110 ring-2 ring-accent-light ring-offset-2 ring-offset-ink-surface' : ''}`} />
+              className={`h-7 w-7 rounded-full border border-black/30 transition-transform ${color === c && tool !== 'eraser' ? 'scale-110 ring-2 ring-accent-light ring-offset-2 ring-offset-ink-surface' : ''}`}
+            />
           ))}
         </div>
         <span className="h-6 w-px bg-ink-surface2" />
         <div className="flex items-center gap-0.5">
           {SIZES.map((s) => (
-            <button key={s} onClick={() => setWidth(s)} aria-label={`Size ${s}`}
-              className={`${iconBtn} ${width === s ? 'bg-ink-surface2' : 'hover:bg-ink-surface2/60'}`}>
-              <span className="rounded-full bg-paper" style={{ width: Math.min(s, 14) + 3, height: Math.min(s, 14) + 3 }} />
+            <button
+              key={s}
+              onClick={() => setWidth(s)}
+              aria-label={`Size ${s}`}
+              className={`${iconBtn} ${width === s ? 'bg-ink-surface2' : 'hover:bg-ink-surface2/60'}`}
+            >
+              <span
+                className="rounded-full bg-paper"
+                style={{ width: Math.min(s, 14) + 3, height: Math.min(s, 14) + 3 }}
+              />
             </button>
           ))}
         </div>
         <div className="ml-auto flex items-center gap-0.5 text-paper-dim">
-          <button onClick={undo} disabled={step === 0} aria-label="Undo" className={`${iconBtn} hover:bg-ink-surface2 disabled:opacity-30`}><Undo2 size={19} strokeWidth={STROKE} /></button>
-          <button onClick={redo} disabled={step === history.length - 1} aria-label="Redo" className={`${iconBtn} hover:bg-ink-surface2 disabled:opacity-30`}><Redo2 size={19} strokeWidth={STROKE} /></button>
-          <label aria-label="Trace over an image" title="Trace over an image" className={`${iconBtn} cursor-pointer hover:bg-ink-surface2`}>
+          <button
+            onClick={undo}
+            disabled={step === 0}
+            aria-label="Undo"
+            className={`${iconBtn} hover:bg-ink-surface2 disabled:opacity-30`}
+          >
+            <Undo2 size={19} strokeWidth={STROKE} />
+          </button>
+          <button
+            onClick={redo}
+            disabled={step === history.length - 1}
+            aria-label="Redo"
+            className={`${iconBtn} hover:bg-ink-surface2 disabled:opacity-30`}
+          >
+            <Redo2 size={19} strokeWidth={STROKE} />
+          </button>
+          <label
+            aria-label="Trace over an image"
+            title="Trace over an image"
+            className={`${iconBtn} cursor-pointer hover:bg-ink-surface2`}
+          >
             <ImagePlus size={19} strokeWidth={STROKE} />
             <input type="file" accept="image/*" onChange={importImage} className="hidden" />
           </label>
-          <button onClick={() => { if (confirm('Clear the whole drawing?')) clear() }} aria-label="Clear" title="Clear" className={`${iconBtn} hover:bg-ink-surface2`}><BrushCleaning size={19} strokeWidth={STROKE} /></button>
+          <button
+            onClick={() => {
+              if (confirm('Clear the whole drawing?')) clear()
+            }}
+            aria-label="Clear"
+            title="Clear"
+            className={`${iconBtn} hover:bg-ink-surface2`}
+          >
+            <BrushCleaning size={19} strokeWidth={STROKE} />
+          </button>
         </div>
       </div>
     </div>
