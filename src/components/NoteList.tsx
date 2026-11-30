@@ -8,7 +8,13 @@ import { Icon, NoteTypeIcon } from '../ui/icons'
 function Thumb({ note }: { note: Note }) {
   const src = useImage(note.drawingPath ?? note.mediaPath)
   if (src) {
-    return <img src={src} alt="" className="h-12 w-12 shrink-0 rounded-xl border border-ink-surface2 bg-ink object-cover" />
+    return (
+      <img
+        src={src}
+        alt=""
+        className="h-12 w-12 shrink-0 rounded-xl border border-ink-surface2 bg-ink object-cover"
+      />
+    )
   }
   const cat = categoryName(note)
   return (
@@ -25,7 +31,12 @@ function Label({ note }: { note: Note }) {
   return null
 }
 
-export function NoteList({ notes, onOpen, removedIds, empty }: {
+export function NoteList({
+  notes,
+  onOpen,
+  removedIds,
+  empty,
+}: {
   notes: Note[]
   onOpen: (note: Note) => void
   removedIds?: Set<string>
@@ -47,24 +58,38 @@ export function NoteList({ notes, onOpen, removedIds, empty }: {
             >
               <Thumb note={note} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-serif text-[17px] leading-snug text-paper">{heading}</span>
+                <span className="block truncate font-serif text-[17px] leading-snug text-paper">
+                  {heading}
+                </span>
                 <span className="mt-0.5 flex items-center gap-2 text-xs text-paper-dimmer">
-                  <span className="shrink-0">{formatDistanceToNowStrict(note.updated, { addSuffix: true })}</span>
+                  <span className="shrink-0">
+                    {formatDistanceToNowStrict(note.updated, { addSuffix: true })}
+                  </span>
                   <Label note={note} />
                   {sub && sub !== heading && <span className="truncate">· {sub}</span>}
                 </span>
                 {(note.tags.length > 0 || removedIds?.has(note.id)) && (
                   <span className="mt-1.5 flex flex-wrap gap-1">
                     {note.tags.slice(0, 4).map((t) => (
-                      <span key={t} className="rounded-full bg-ink px-2 py-0.5 font-mono text-[11px] text-accent-light/90">#{t}</span>
+                      <span
+                        key={t}
+                        className="rounded-full bg-ink px-2 py-0.5 font-mono text-[11px] text-accent-light/90"
+                      >
+                        #{t}
+                      </span>
                     ))}
                     {removedIds?.has(note.id) && (
-                      <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] text-paper-dimmer">out of review</span>
+                      <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] text-paper-dimmer">
+                        out of review
+                      </span>
                     )}
                   </span>
                 )}
               </span>
-              <Icon.chevronRight size={18} className="shrink-0 text-paper-dimmer opacity-0 transition-opacity group-hover:opacity-100" />
+              <Icon.chevronRight
+                size={18}
+                className="shrink-0 text-paper-dimmer opacity-0 transition-opacity group-hover:opacity-100"
+              />
             </button>
           </li>
         )

@@ -1,0 +1,5 @@
+src/licences.ts
+grail
+node_modules
+src-tauri
+dist
