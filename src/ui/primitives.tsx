@@ -3,7 +3,12 @@ import { Icon } from './icons'
 
 // ------------------------------------------------------------------ header ---
 
-export function TopBar({ title, onBack, children, sub }: {
+export function TopBar({
+  title,
+  onBack,
+  children,
+  sub,
+}: {
   title?: ReactNode
   sub?: ReactNode
   onBack?: () => void
@@ -15,12 +20,16 @@ export function TopBar({ title, onBack, children, sub }: {
       style={{ paddingTop: 'calc(var(--safe-top) + 0.5rem)' }}
     >
       {onBack && (
-        <button onClick={onBack} aria-label="Back" className="icon-btn"><Icon.back /></button>
+        <button onClick={onBack} aria-label="Back" className="icon-btn">
+          <Icon.back />
+        </button>
       )}
       <div className={`min-w-0 flex-1 ${onBack ? '' : 'pl-2'}`}>
-        {typeof title === 'string'
-          ? <h1 className="truncate font-serif text-[22px] leading-tight text-paper">{title}</h1>
-          : title}
+        {typeof title === 'string' ? (
+          <h1 className="truncate font-serif text-[22px] leading-tight text-paper">{title}</h1>
+        ) : (
+          title
+        )}
         {sub && <p className="truncate text-xs text-paper-dimmer">{sub}</p>}
       </div>
       <div className="flex items-center">{children}</div>
@@ -30,7 +39,12 @@ export function TopBar({ title, onBack, children, sub }: {
 
 // ------------------------------------------------------------------- sheet ---
 
-export function Sheet({ open, onClose, children, label }: {
+export function Sheet({
+  open,
+  onClose,
+  children,
+  label,
+}: {
   open: boolean
   onClose: () => void
   children: ReactNode
@@ -38,13 +52,18 @@ export function Sheet({ open, onClose, children, label }: {
 }) {
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/55 animate-fade md:items-center" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/55 animate-fade md:items-center"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-label={label}
@@ -59,7 +78,14 @@ export function Sheet({ open, onClose, children, label }: {
   )
 }
 
-export function SheetItem({ icon, label, hint, onClick, danger, disabled }: {
+export function SheetItem({
+  icon,
+  label,
+  hint,
+  onClick,
+  danger,
+  disabled,
+}: {
   icon?: ReactNode
   label: string
   hint?: string
@@ -85,7 +111,15 @@ export function SheetItem({ icon, label, hint, onClick, danger, disabled }: {
 
 // --------------------------------------------------------------- controls ---
 
-export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Toggle({
+  on,
+  onChange,
+  label,
+}: {
+  on: boolean
+  onChange: (v: boolean) => void
+  label: string
+}) {
   return (
     <button
       role="switch"
@@ -94,12 +128,22 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
       onClick={() => onChange(!on)}
       className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-ink-surface2'}`}
     >
-      <span className={`absolute left-0 top-1 h-5 w-5 rounded-full bg-paper shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`} />
+      <span
+        className={`absolute left-0 top-1 h-5 w-5 rounded-full bg-paper shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`}
+      />
     </button>
   )
 }
 
-export function Section({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
+export function Section({
+  title,
+  children,
+  footer,
+}: {
+  title: string
+  children: ReactNode
+  footer?: ReactNode
+}) {
   return (
     <section className="mb-7">
       <h2 className="eyebrow mb-2 px-1">{title}</h2>
@@ -109,7 +153,13 @@ export function Section({ title, children, footer }: { title: string; children: 
   )
 }
 
-export function Row({ icon, title, hint, children, onClick }: {
+export function Row({
+  icon,
+  title,
+  hint,
+  children,
+  onClick,
+}: {
   icon?: ReactNode
   title: ReactNode
   hint?: ReactNode
@@ -121,18 +171,29 @@ export function Row({ icon, title, hint, children, onClick }: {
       {icon && <span className="text-paper-dim">{icon}</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] text-paper">{title}</span>
-        {hint && <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-paper-dimmer">{hint}</span>}
+        {hint && (
+          <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-paper-dimmer">{hint}</span>
+        )}
       </span>
       {children}
     </>
   )
   const cls = 'flex w-full items-center gap-4 px-4 py-3.5 text-left'
-  return onClick
-    ? <button onClick={onClick} className={`${cls} transition-colors hover:bg-ink-surface2/60`}>{inner}</button>
-    : <div className={cls}>{inner}</div>
+  return onClick ? (
+    <button onClick={onClick} className={`${cls} transition-colors hover:bg-ink-surface2/60`}>
+      {inner}
+    </button>
+  ) : (
+    <div className={cls}>{inner}</div>
+  )
 }
 
-export function SearchField({ value, onChange, placeholder = 'Search notes', mono }: {
+export function SearchField({
+  value,
+  onChange,
+  placeholder = 'Search notes',
+  mono,
+}: {
   value: string
   onChange: (v: string) => void
   placeholder?: string
@@ -140,7 +201,10 @@ export function SearchField({ value, onChange, placeholder = 'Search notes', mon
 }) {
   return (
     <label className="relative block">
-      <Icon.search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-paper-dimmer" />
+      <Icon.search
+        size={18}
+        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-paper-dimmer"
+      />
       <input
         type="search"
         data-search
@@ -152,7 +216,11 @@ export function SearchField({ value, onChange, placeholder = 'Search notes', mon
           [&::-webkit-search-cancel-button]:hidden ${mono ? 'font-mono text-sm' : ''}`}
       />
       {value && (
-        <button onClick={() => onChange('')} aria-label="Clear" className="absolute right-1 top-1/2 -translate-y-1/2 icon-btn h-9 min-h-0 w-9 min-w-0">
+        <button
+          onClick={() => onChange('')}
+          aria-label="Clear"
+          className="absolute right-1 top-1/2 -translate-y-1/2 icon-btn h-9 min-h-0 w-9 min-w-0"
+        >
           <Icon.close size={16} />
         </button>
       )}
@@ -163,10 +231,11 @@ export function SearchField({ value, onChange, placeholder = 'Search notes', mon
 export function Empty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-20 text-center animate-fade-in">
-      <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-ink-surface text-accent-light">{icon}</div>
+      <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-ink-surface text-accent-light">
+        {icon}
+      </div>
       <p className="font-serif text-xl text-paper">{title}</p>
       {children && <div className="mt-2 max-w-xs text-sm leading-relaxed text-paper-dimmer">{children}</div>}
     </div>
   )
 }
-

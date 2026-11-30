@@ -44,33 +44,65 @@ function App() {
   const [scoped, setScoped] = useState<string | null>(null)
   const [changingFolder, setChangingFolder] = useState(false)
   const [tourDone, setTourDone] = useState(false) // first run: the tour comes before the folder choice
-  const [touring, setTouring] = useState(false)   // Settings → Show the tour
+  const [touring, setTouring] = useState(false) // Settings → Show the tour
   const [confirm, setConfirm] = useState(pendingConfirm) // a folder was just chosen: say which one is in use
-  const [entered, setEntered] = useState(() => { try { return sessionStorage.getItem('grail_entered') === '1' } catch { return false } })
+  const [entered, setEntered] = useState(() => {
+    try {
+      return sessionStorage.getItem('grail_entered') === '1'
+    } catch {
+      return false
+    }
+  })
   const [search, setSearch] = useState('')
   const [importing, setImporting] = useState<ScreenshotRef[]>([])
   const [shortcuts, setShortcuts] = useState(false) // the keyboard shortcuts sheet ("?")
   const shortcutsOpen = useLatest(shortcuts)
 
   // ---- theme, type -----------------------------------------------------------
-  useEffect(() => { applyTheme(settings.theme) }, [settings.theme])
-  useEffect(() => { document.documentElement.dataset.read = settings.readingFont }, [settings.readingFont])
-  useEffect(() => { window.scrollTo(0, 0) }, [tab, openId, overlay, scoped])
+  useEffect(() => {
+    applyTheme(settings.theme)
+  }, [settings.theme])
+  useEffect(() => {
+    document.documentElement.dataset.read = settings.readingFont
+  }, [settings.readingFont])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [tab, openId, overlay, scoped])
 
   // ---- back (mouse/browser back, Esc) and shortcuts ----------------------------
   const stack = useLatest({ openId, overlay, scoped, chooser })
   const back = useCallback(() => {
     const s = stack.current
-    if (s.chooser) { setChooser(false); return true }
-    if (s.openId) { setOpenId(null); return true }
-    if (s.overlay === 'licences') { setOverlay('about'); return true }
-    if (s.overlay === 'about') { setOverlay('settings'); return true }
-    if (s.overlay) { setOverlay(null); return true }
-    if (s.scoped) { setScoped(null); return true }
+    if (s.chooser) {
+      setChooser(false)
+      return true
+    }
+    if (s.openId) {
+      setOpenId(null)
+      return true
+    }
+    if (s.overlay === 'licences') {
+      setOverlay('about')
+      return true
+    }
+    if (s.overlay === 'about') {
+      setOverlay('settings')
+      return true
+    }
+    if (s.overlay) {
+      setOverlay(null)
+      return true
+    }
+    if (s.scoped) {
+      setScoped(null)
+      return true
+    }
     return false
   }, [stack])
   useEffect(() => {
-    const onPop = () => { back() }
+    const onPop = () => {
+      back()
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [back])
@@ -89,24 +121,48 @@ function App() {
       const t = e.target as HTMLElement | null
       const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
       if (e.key === 'Escape' && !e.defaultPrevented) {
-        if (shortcutsOpen.current) { setShortcuts(false); e.preventDefault(); return }
+        if (shortcutsOpen.current) {
+          setShortcuts(false)
+          e.preventDefault()
+          return
+        }
         if (back()) e.preventDefault()
         return
       }
-      if (mod && e.key.toLowerCase() === 'n') { e.preventDefault(); void createRef.current('text'); return }
-      if (mod && e.key === ',') { e.preventDefault(); setOverlay('settings'); return }
+      if (mod && e.key.toLowerCase() === 'n') {
+        e.preventDefault()
+        void createRef.current('text')
+        return
+      }
+      if (mod && e.key === ',') {
+        e.preventDefault()
+        setOverlay('settings')
+        return
+      }
       // Ctrl+1/2/3: the tabs, from wherever you are (an open note closes, saving as it goes).
       const tabs = { '1': 'browse', '2': 'review', '3': 'categories' } as const
       if (mod && !e.shiftKey && e.key in tabs) {
-        e.preventDefault(); setOpenId(null); setOverlay(null); setScoped(null); setTab(tabs[e.key as keyof typeof tabs]); return
+        e.preventDefault()
+        setOpenId(null)
+        setOverlay(null)
+        setScoped(null)
+        setTab(tabs[e.key as keyof typeof tabs])
+        return
       }
       // Ctrl+F, or / outside a text field: search notes (in Notes).
       if ((mod && e.key.toLowerCase() === 'f') || (!typing && !mod && e.key === '/')) {
-        e.preventDefault(); setOpenId(null); setOverlay(null); setScoped(null); setTab('browse')
+        e.preventDefault()
+        setOpenId(null)
+        setOverlay(null)
+        setScoped(null)
+        setTab('browse')
         setTimeout(() => (document.querySelector('[data-search]') as HTMLInputElement | null)?.focus(), 60)
         return
       }
-      if (!typing && !mod && e.key === '?') { e.preventDefault(); setShortcuts(true) }
+      if (!typing && !mod && e.key === '?') {
+        e.preventDefault()
+        setShortcuts(true)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -122,11 +178,23 @@ function App() {
   }
 
   // ---- gates: home picker, cover, loading ------------------------------------
-  if (folderNeeded()) return tourDone ? <FolderPicker onChosen={(c, o) => void setFolder(c, o)} /> : <Tour welcome onDone={() => setTourDone(true)} />
+  if (folderNeeded())
+    return tourDone ? (
+      <FolderPicker onChosen={(c, o) => void setFolder(c, o)} />
+    ) : (
+      <Tour welcome onDone={() => setTourDone(true)} />
+    )
   if (touring) return <Tour closeLabel="Close" doneLabel="Done" onDone={() => setTouring(false)} />
   if (changingFolder) {
-    return <FolderPicker initial={false} current={currentFolder()} noteCount={notes.length}
-      onChosen={(c, o) => void setFolder(c, o)} onCancel={() => setChangingFolder(false)} />
+    return (
+      <FolderPicker
+        initial={false}
+        current={currentFolder()}
+        noteCount={notes.length}
+        onChosen={(c, o) => void setFolder(c, o)}
+        onCancel={() => setChangingFolder(false)}
+      />
+    )
   }
 
   const splash = (
@@ -141,23 +209,49 @@ function App() {
           <Icon.alert size={28} className="mx-auto mb-3 text-red-400" />
           <p className="mb-1 font-serif text-xl text-paper">Couldn’t open your home folder</p>
           <p className="mb-5 text-sm text-paper-dimmer">{error}</p>
-          <button className="btn-quiet" onClick={() => setChangingFolder(true)}>Choose another folder</button>
+          <button className="btn-quiet" onClick={() => setChangingFolder(true)}>
+            Choose another folder
+          </button>
         </div>
       </div>
     )
   }
   if (!settingsReady && loading) return splash
   if (settings.cover.enabled && !entered) {
-    return <CoverScreen cover={settings.cover} ready={!loading} onEnter={() => {
-      setEntered(true)
-      try { sessionStorage.setItem('grail_entered', '1') } catch { /* private mode */ }
-    }} />
+    return (
+      <CoverScreen
+        cover={settings.cover}
+        ready={!loading}
+        onEnter={() => {
+          setEntered(true)
+          try {
+            sessionStorage.setItem('grail_entered', '1')
+          } catch {
+            /* private mode */
+          }
+        }}
+      />
+    )
   }
   if (loading || !home) return splash
   if (confirm) {
-    const done = () => { clearConfirm(); setConfirm(null) }
-    return <FolderChosen folder={currentFolder()} first={confirm === 'first'} notes={notes.length}
-      plain={notes.filter((n) => n.plain).length} onDone={done} onAgain={() => { done(); setChangingFolder(true) }} />
+    const done = () => {
+      clearConfirm()
+      setConfirm(null)
+    }
+    return (
+      <FolderChosen
+        folder={currentFolder()}
+        first={confirm === 'first'}
+        notes={notes.length}
+        plain={notes.filter((n) => n.plain).length}
+        onDone={done}
+        onAgain={() => {
+          done()
+          setChangingFolder(true)
+        }}
+      />
+    )
   }
 
   // ---- derived ---------------------------------------------------------------
@@ -178,7 +272,10 @@ function App() {
     const ask = isDeleted(n)
       ? 'This note is already in #deleted. Delete it for good? Its file and pictures go, and it can’t be brought back.'
       : 'Delete this note? It moves to #deleted: hidden everywhere, but search #deleted to find it again.'
-    if (window.confirm(ask)) { if (openId === id) setOpenId(null); void deleteNote(id) }
+    if (window.confirm(ask)) {
+      if (openId === id) setOpenId(null)
+      void deleteNote(id)
+    }
   }
 
   // ---- screens ---------------------------------------------------------------
@@ -197,7 +294,11 @@ function App() {
           // The scene is the source of truth; the PNG is a best-effort preview.
           await home.writeScene(n.id, scene)
           let drawingPath: string | undefined
-          try { drawingPath = await home.saveImage(`${n.id}.png`, png) } catch (e) { console.warn('preview save failed', e) }
+          try {
+            drawingPath = await home.saveImage(`${n.id}.png`, png)
+          } catch (e) {
+            console.warn('preview save failed', e)
+          }
           await saveNote({ ...n, ...(drawingPath ? { drawingPath } : {}) })
         }}
         onDelete={deleteNote}
@@ -229,9 +330,18 @@ function App() {
         settings={settings}
         onUpdate={update}
         onClose={() => setOverlay(null)}
-        onImportNow={async () => { const f = await pickImages(); if (f.length) setImporting(f) }}
-        onChangeFolder={() => { setOverlay(null); setChangingFolder(true) }}
-        onOpenTour={() => { setOverlay(null); setTouring(true) }}
+        onImportNow={async () => {
+          const f = await pickImages()
+          if (f.length) setImporting(f)
+        }}
+        onChangeFolder={() => {
+          setOverlay(null)
+          setChangingFolder(true)
+        }}
+        onOpenTour={() => {
+          setOverlay(null)
+          setTouring(true)
+        }}
         onOpenShortcuts={() => setShortcuts(true)}
         onOpenAbout={() => setOverlay('about')}
       />
@@ -270,44 +380,99 @@ function App() {
       />
     )
   } else if (tab === 'categories') {
-    screen = <CategoriesView notes={notes} views={views} onOpen={open} onSaveView={addView} onDeleteView={removeView} onReview={setScoped} header={null} />
+    screen = (
+      <CategoriesView
+        notes={notes}
+        views={views}
+        onOpen={open}
+        onSaveView={addView}
+        onDeleteView={removeView}
+        onReview={setScoped}
+        header={null}
+      />
+    )
   } else {
-    screen = <NothingOpen notes={notes} echoes={settings.echoes} onOpen={open} onNew={() => void createRef.current('text')} />
+    screen = (
+      <NothingOpen
+        notes={notes}
+        echoes={settings.echoes}
+        onOpen={open}
+        onNew={() => void createRef.current('text')}
+      />
+    )
   }
 
   const left = withList ? '34rem' : '14rem' // sidebar 14rem (+ list 20rem)
   return (
     <HomeContext.Provider value={home}>
-    <PreviewsProvider always={settings.linkPreviews} setAlways={(v) => update('linkPreviews', v)}>
-      <Sidebar
-        section={tab}
-        onSection={(s) => { setOpenId(null); setOverlay(null); setScoped(null); setTab(s) }}
-        notes={notes}
-        views={views}
-        search={withList ? search : ''}
-        onSearch={setSearch}
-        onReadTag={(t) => { setOpenId(null); setOverlay(null); setScoped(t) }}
-        onNew={(t) => { setTab('browse'); setOverlay(null); setScoped(null); void createRef.current(t) }}
-        onSettings={() => { setOpenId(null); setOverlay('settings') }}
-        homeName={folderLabel(currentFolder()).split(/[\\/]/).filter(Boolean).pop() ?? 'Home'}
-        settingsOn={overlay !== null}
-      />
-      {withList && (
-        <div className="fixed inset-y-0 left-56 z-10 w-80 border-r border-ink-surface2/70 bg-ink-surface/30">
-          <NotesPane notes={notes} search={search} onSearch={setSearch} selectedId={openId}
-            onOpen={open} onDelete={askDelete} onNew={() => void createRef.current('text')} />
-        </div>
-      )}
-      <main style={{ paddingLeft: left, ['--content-left' as string]: left }} className="min-h-[100dvh]">{screen}</main>
-      {shortcuts && <Shortcuts onClose={() => setShortcuts(false)} />}
-      {importing.length > 0 && <ImportSheet candidates={importing} onImport={importSelected} onDismiss={() => setImporting([])} />}
-    </PreviewsProvider>
+      <PreviewsProvider always={settings.linkPreviews} setAlways={(v) => update('linkPreviews', v)}>
+        <Sidebar
+          section={tab}
+          onSection={(s) => {
+            setOpenId(null)
+            setOverlay(null)
+            setScoped(null)
+            setTab(s)
+          }}
+          notes={notes}
+          views={views}
+          search={withList ? search : ''}
+          onSearch={setSearch}
+          onReadTag={(t) => {
+            setOpenId(null)
+            setOverlay(null)
+            setScoped(t)
+          }}
+          onNew={(t) => {
+            setTab('browse')
+            setOverlay(null)
+            setScoped(null)
+            void createRef.current(t)
+          }}
+          onSettings={() => {
+            setOpenId(null)
+            setOverlay('settings')
+          }}
+          homeName={folderLabel(currentFolder()).split(/[\\/]/).filter(Boolean).pop() ?? 'Home'}
+          settingsOn={overlay !== null}
+        />
+        {withList && (
+          <div className="fixed inset-y-0 left-56 z-10 w-80 border-r border-ink-surface2/70 bg-ink-surface/30">
+            <NotesPane
+              notes={notes}
+              search={search}
+              onSearch={setSearch}
+              selectedId={openId}
+              onOpen={open}
+              onDelete={askDelete}
+              onNew={() => void createRef.current('text')}
+            />
+          </div>
+        )}
+        <main style={{ paddingLeft: left, ['--content-left' as string]: left }} className="min-h-[100dvh]">
+          {screen}
+        </main>
+        {shortcuts && <Shortcuts onClose={() => setShortcuts(false)} />}
+        {importing.length > 0 && (
+          <ImportSheet candidates={importing} onImport={importSelected} onDismiss={() => setImporting([])} />
+        )}
+      </PreviewsProvider>
     </HomeContext.Provider>
   )
 }
 
 /** The right-hand pane when no note is open: an echo, and how to start. */
-function NothingOpen({ notes, echoes, onOpen, onNew }: { notes: Note[]; echoes: boolean; onOpen: (n: Note) => void; onNew: () => void }) {
+function NothingOpen({
+  notes,
+  echoes,
+  onOpen,
+  onNew,
+}: {
+  notes: Note[]
+  echoes: boolean
+  onOpen: (n: Note) => void
+  onNew: () => void
+}) {
   const [salt, setSalt] = useState(0)
   const echo = echoes ? pickEcho(notes, salt) : null
   return (
@@ -317,15 +482,28 @@ function NothingOpen({ notes, echoes, onOpen, onNew }: { notes: Note[]; echoes: 
           <div className="mb-8 text-left">
             <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-accent-light">
               <Icon.sparkle size={12} /> An echo from {format(echo.created, 'd MMMM yyyy')}
-              <button onClick={() => setSalt((s) => s + 1)} title="Another echo" className="ml-auto rounded p-1 text-paper-dimmer hover:bg-ink-surface hover:text-paper"><Icon.shuffle size={13} /></button>
+              <button
+                onClick={() => setSalt((s) => s + 1)}
+                title="Another echo"
+                className="ml-auto rounded p-1 text-paper-dimmer hover:bg-ink-surface hover:text-paper"
+              >
+                <Icon.shuffle size={13} />
+              </button>
             </p>
-            <button onClick={() => onOpen(echo)} className="reading block w-full rounded-lg p-3 text-left text-[18px] italic leading-relaxed text-paper-dim hover:bg-ink-surface">
+            <button
+              onClick={() => onOpen(echo)}
+              className="reading block w-full rounded-lg p-3 text-left text-[18px] italic leading-relaxed text-paper-dim hover:bg-ink-surface"
+            >
               “{excerpt(echo.body, 260)}”
             </button>
           </div>
         ) : null}
         <p className="text-[13px] text-paper-dimmer">
-          Pick a note on the left, or <button onClick={onNew} className="text-accent-light hover:underline">write a new one</button> (Ctrl+N).
+          Pick a note on the left, or{' '}
+          <button onClick={onNew} className="text-accent-light hover:underline">
+            write a new one
+          </button>{' '}
+          (Ctrl+N).
         </p>
       </div>
     </div>
