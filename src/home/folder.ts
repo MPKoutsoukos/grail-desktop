@@ -2,9 +2,9 @@
 // localStorage, outside the home, since it's what says where the home is.
 
 export type FolderKind =
-  | 'tauri'         // a folder on this computer (value = absolute path): the default Documents/grail, or one you picked
+  | 'tauri' // a folder on this computer (value = absolute path): the default Documents/grail, or one you picked
   | 'tauri-default' // the app data folder (what grail used before there was a default in Documents)
-  | 'browser'       // the web build: IndexedDB
+  | 'browser' // the web build: IndexedDB
 
 export interface HomeFolder {
   kind: FolderKind
@@ -30,7 +30,11 @@ export function loadFolder(): HomeFolder | null {
 }
 
 export function saveFolder(c: HomeFolder) {
-  try { localStorage.setItem(LS_HOME, JSON.stringify(c)) } catch { /* private mode */ }
+  try {
+    localStorage.setItem(LS_HOME, JSON.stringify(c))
+  } catch {
+    /* private mode */
+  }
 }
 
 /** Desktop asks where to keep the home on first run; the web build just uses IndexedDB. */
@@ -52,30 +56,48 @@ export async function defaultFolder(): Promise<HomeFolder> {
 /** The folder's full path on this computer, to show the person where their notes are. */
 export async function folderPath(c: HomeFolder): Promise<string> {
   switch (c.kind) {
-    case 'tauri': return c.value ?? ''
+    case 'tauri':
+      return c.value ?? ''
     case 'tauri-default': {
       const { appDataDir, join } = await import('@tauri-apps/api/path')
       return join(await appDataDir(), 'grail-home')
     }
-    case 'browser': return 'This browser'
+    case 'browser':
+      return 'This browser'
   }
 }
 
 export function folderLabel(c: HomeFolder): string {
   switch (c.kind) {
-    case 'tauri': return c.value ?? 'custom folder'
-    case 'tauri-default': return 'App data folder'
-    case 'browser': return 'This browser'
+    case 'tauri':
+      return c.value ?? 'custom folder'
+    case 'tauri-default':
+      return 'App data folder'
+    case 'browser':
+      return 'This browser'
   }
 }
 
 /** After a folder is chosen the window reloads; this flag shows "Your notes are here" once it has. */
 export function askToConfirm(first: boolean) {
-  try { localStorage.setItem(LS_CONFIRM, first ? 'first' : 'change') } catch { /* private mode */ }
+  try {
+    localStorage.setItem(LS_CONFIRM, first ? 'first' : 'change')
+  } catch {
+    /* private mode */
+  }
 }
 export function pendingConfirm(): 'first' | 'change' | null {
-  try { const v = localStorage.getItem(LS_CONFIRM); return v === 'first' || v === 'change' ? v : null } catch { return null }
+  try {
+    const v = localStorage.getItem(LS_CONFIRM)
+    return v === 'first' || v === 'change' ? v : null
+  } catch {
+    return null
+  }
 }
 export function clearConfirm() {
-  try { localStorage.removeItem(LS_CONFIRM) } catch { /* private mode */ }
+  try {
+    localStorage.removeItem(LS_CONFIRM)
+  } catch {
+    /* private mode */
+  }
 }

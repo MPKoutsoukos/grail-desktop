@@ -30,18 +30,18 @@ function NoteBody({ note }: { note: Note }) {
   const src = useImage(note.drawingPath ?? note.mediaPath)
   return (
     <>
-      {(note.type === 'drawing' || note.type === 'media') && (
-        src
-          ? <img src={src} alt="" className="my-2 w-full rounded-2xl border border-ink-surface2" />
-          : <div className="my-2 h-40 rounded-2xl bg-ink-surface" />
-      )}
+      {(note.type === 'drawing' || note.type === 'media') &&
+        (src ? (
+          <img src={src} alt="" className="my-2 w-full rounded-2xl border border-ink-surface2" />
+        ) : (
+          <div className="my-2 h-40 rounded-2xl bg-ink-surface" />
+        ))}
       {note.body && <Markdown>{note.body}</Markdown>}
     </>
   )
 }
 
-const chapterLabel = (n: Note) =>
-  excerpt(n.body, 48) || n.title.trim() || format(n.created, 'd MMM HH:mm')
+const chapterLabel = (n: Note) => excerpt(n.body, 48) || n.title.trim() || format(n.created, 'd MMM HH:mm')
 
 // Thin progress line under the header while reading.
 function useReadProgress() {
@@ -73,19 +73,34 @@ export function ReviewView(props: Props) {
     if (e.pointerType !== 'touch') return
     timer.current = setTimeout(() => setActive(id), 450)
   }
-  const cancel = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null } }
+  const cancel = () => {
+    if (timer.current) {
+      clearTimeout(timer.current)
+      timer.current = null
+    }
+  }
   const jump = (id: string) => {
     setDrawer(false)
-    requestAnimationFrame(() => document.getElementById(`ch-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    requestAnimationFrame(() =>
+      document.getElementById(`ch-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    )
   }
   const askDelete = (id: string) => {
-    if (props.onDelete && confirm('Delete this fragment? It moves to #deleted: hidden everywhere, but search #deleted to find it again.')) props.onDelete(id)
+    if (
+      props.onDelete &&
+      confirm(
+        'Delete this fragment? It moves to #deleted: hidden everywhere, but search #deleted to find it again.',
+      )
+    )
+      props.onDelete(id)
   }
 
   // Keyboard: J/K (or ↓/↑ once a fragment is picked) to go through fragments, Enter or E to edit, Alt+↑/↓ to move,
   // X to take out of the read, Delete to delete, C for contents, Esc to let go.
   const live = useRef({ compiled, focus, active, drawer, props })
-  useEffect(() => { live.current = { compiled, focus, active, drawer, props } })
+  useEffect(() => {
+    live.current = { compiled, focus, active, drawer, props }
+  })
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
@@ -101,17 +116,42 @@ export function ReviewView(props: Props) {
       }
       const k = e.key.toLowerCase()
       if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-        if (f) { e.preventDefault(); p.onMove(f, e.key === 'ArrowUp' ? -1 : 1) }
+        if (f) {
+          e.preventDefault()
+          p.onMove(f, e.key === 'ArrowUp' ? -1 : 1)
+        }
         return
       }
-      if (k === 'j' || (f && e.key === 'ArrowDown')) { e.preventDefault(); go(i + 1); return }
-      if (k === 'k' || (f && e.key === 'ArrowUp')) { e.preventDefault(); go(i < 0 ? 0 : i - 1); return }
-      if (k === 'c') { e.preventDefault(); setDrawer(true); return }
+      if (k === 'j' || (f && e.key === 'ArrowDown')) {
+        e.preventDefault()
+        go(i + 1)
+        return
+      }
+      if (k === 'k' || (f && e.key === 'ArrowUp')) {
+        e.preventDefault()
+        go(i < 0 ? 0 : i - 1)
+        return
+      }
+      if (k === 'c') {
+        e.preventDefault()
+        setDrawer(true)
+        return
+      }
       if (!f) return
-      if (e.key === 'Enter' || k === 'e') { e.preventDefault(); p.onEdit(f) }
-      else if (k === 'x') { e.preventDefault(); p.onRemove(f); setFocus(list[i + 1]?.id ?? list[i - 1]?.id ?? null) }
-      else if (e.key === 'Delete') { e.preventDefault(); askDelete(f) }
-      else if (e.key === 'Escape') { e.preventDefault(); setFocus(null) }
+      if (e.key === 'Enter' || k === 'e') {
+        e.preventDefault()
+        p.onEdit(f)
+      } else if (k === 'x') {
+        e.preventDefault()
+        p.onRemove(f)
+        setFocus(list[i + 1]?.id ?? list[i - 1]?.id ?? null)
+      } else if (e.key === 'Delete') {
+        e.preventDefault()
+        askDelete(f)
+      } else if (e.key === 'Escape') {
+        e.preventDefault()
+        setFocus(null)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -131,9 +171,28 @@ export function ReviewView(props: Props) {
     ...(props.onDelete ? ['separator' as const, { label: 'Delete', action: () => askDelete(id) }] : []),
   ]
 
-  const Tool = ({ label, keys, onClick, danger, children }: { label: string; keys: string; onClick: () => void; danger?: boolean; children: React.ReactNode }) => (
-    <button onClick={(e) => { e.stopPropagation(); onClick() }} title={`${label} (${keys})`} aria-label={label}
-      className={`grid h-8 w-8 place-items-center rounded-lg text-paper-dim transition-colors hover:bg-ink-surface2 ${danger ? 'hover:text-red-400' : 'hover:text-paper'}`}>
+  const Tool = ({
+    label,
+    keys,
+    onClick,
+    danger,
+    children,
+  }: {
+    label: string
+    keys: string
+    onClick: () => void
+    danger?: boolean
+    children: React.ReactNode
+  }) => (
+    <button
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      title={`${label} (${keys})`}
+      aria-label={label}
+      className={`grid h-8 w-8 place-items-center rounded-lg text-paper-dim transition-colors hover:bg-ink-surface2 ${danger ? 'hover:text-red-400' : 'hover:text-paper'}`}
+    >
       {children}
     </button>
   )
@@ -148,21 +207,43 @@ export function ReviewView(props: Props) {
         onPointerUp={cancel}
         onPointerLeave={cancel}
         onPointerMove={cancel}
-        onContextMenu={(e) => { e.preventDefault(); setFocus(note.id); void contextMenu(fragmentMenu(note.id, i)).then((native) => { if (!native) setActive(note.id) }) }}
+        onContextMenu={(e) => {
+          e.preventDefault()
+          setFocus(note.id)
+          void contextMenu(fragmentMenu(note.id, i)).then((native) => {
+            if (!native) setActive(note.id)
+          })
+        }}
         onDoubleClick={() => props.onEdit(note.id)}
         onClick={() => setFocus(note.id)}
         className={`group relative scroll-mt-24 rounded-2xl border-l-2 transition-colors
           ${on ? 'border-accent-light' : 'border-transparent'} ${card ? 'card p-5' : '-mx-4 px-4 py-1'}`}
       >
         {/* Hover (or the keyboard's pick) shows the fragment's actions. */}
-        <div className={`absolute -top-4 right-2 z-10 flex gap-0.5 rounded-xl border border-ink-surface2 bg-ink-surface p-1 shadow-lift transition-opacity
-          ${on ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'}`}>
-          <Tool label="Edit" keys="E or double-click" onClick={() => props.onEdit(note.id)}><Icon.pen size={16} /></Tool>
-          <Tool label="Move up" keys="Alt+↑" onClick={() => props.onMove(note.id, -1)}><Icon.chevronUp size={16} /></Tool>
-          <Tool label="Move down" keys="Alt+↓" onClick={() => props.onMove(note.id, 1)}><Icon.chevronDown size={16} /></Tool>
-          <Tool label="Take out of the read" keys="X" onClick={() => props.onRemove(note.id)}><Icon.close size={16} /></Tool>
-          {props.onDelete && <Tool label="Delete (to #deleted)" keys="Delete" danger onClick={() => askDelete(note.id)}><Icon.trash size={16} /></Tool>}
-          <span className="sr-only">{i + 1} of {compiled.length}</span>
+        <div
+          className={`absolute -top-4 right-2 z-10 flex gap-0.5 rounded-xl border border-ink-surface2 bg-ink-surface p-1 shadow-lift transition-opacity
+          ${on ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'}`}
+        >
+          <Tool label="Edit" keys="E or double-click" onClick={() => props.onEdit(note.id)}>
+            <Icon.pen size={16} />
+          </Tool>
+          <Tool label="Move up" keys="Alt+↑" onClick={() => props.onMove(note.id, -1)}>
+            <Icon.chevronUp size={16} />
+          </Tool>
+          <Tool label="Move down" keys="Alt+↓" onClick={() => props.onMove(note.id, 1)}>
+            <Icon.chevronDown size={16} />
+          </Tool>
+          <Tool label="Take out of the read" keys="X" onClick={() => props.onRemove(note.id)}>
+            <Icon.close size={16} />
+          </Tool>
+          {props.onDelete && (
+            <Tool label="Delete (to #deleted)" keys="Delete" danger onClick={() => askDelete(note.id)}>
+              <Icon.trash size={16} />
+            </Tool>
+          )}
+          <span className="sr-only">
+            {i + 1} of {compiled.length}
+          </span>
         </div>
         <NoteBody note={note} />
       </section>
@@ -170,7 +251,14 @@ export function ReviewView(props: Props) {
   }
 
   const body = () => {
-    if (template === 'cards') return <div className="space-y-4">{compiled.map((n) => <Block key={n.id} note={n} card />)}</div>
+    if (template === 'cards')
+      return (
+        <div className="space-y-4">
+          {compiled.map((n) => (
+            <Block key={n.id} note={n} card />
+          ))}
+        </div>
+      )
     if (template === 'timeline') {
       const day = (n: Note) => format(n.created, 'EEEE, d MMMM yyyy')
       return (
@@ -200,9 +288,15 @@ export function ReviewView(props: Props) {
           {[...groups].map(([cat, ns]) => (
             <section key={cat}>
               <h2 className="mb-4 flex items-center gap-3 font-serif text-2xl text-accent-light">
-                <Icon.hash size={20} />{cat}<span className="h-px flex-1 bg-ink-surface2" />
+                <Icon.hash size={20} />
+                {cat}
+                <span className="h-px flex-1 bg-ink-surface2" />
               </h2>
-              <div className="space-y-5">{ns.map((n) => <Block key={n.id} note={n} />)}</div>
+              <div className="space-y-5">
+                {ns.map((n) => (
+                  <Block key={n.id} note={n} />
+                ))}
+              </div>
             </section>
           ))}
         </div>
@@ -216,7 +310,10 @@ export function ReviewView(props: Props) {
         {compiled.map((n, i) => (
           <div key={n.id} className="relative">
             {(i === 0 || day(n) !== day(compiled[i - 1])) && (
-              <p aria-hidden className="mb-1 select-none text-[11px] tracking-wide text-accent-light/80 xl:absolute xl:-left-32 xl:top-2 xl:mb-0 xl:w-24 xl:text-right">
+              <p
+                aria-hidden
+                className="mb-1 select-none text-[11px] tracking-wide text-accent-light/80 xl:absolute xl:-left-32 xl:top-2 xl:mb-0 xl:w-24 xl:text-right"
+              >
                 {format(n.created, n.created < Date.now() - 300 * 86_400_000 ? 'd MMM yyyy' : 'd MMM')}
               </p>
             )}
@@ -232,14 +329,26 @@ export function ReviewView(props: Props) {
 
   return (
     <div className="page pb-36 view-enter">
-      <TopBar title={title} sub={`${compiled.length} ${compiled.length === 1 ? 'fragment' : 'fragments'}`} onBack={onExit}>
+      <TopBar
+        title={title}
+        sub={`${compiled.length} ${compiled.length === 1 ? 'fragment' : 'fragments'}`}
+        onBack={onExit}
+      >
         {(compiled.length > 0 || loose.length > 0 || removedNotes.length > 0) && (
-          <button onClick={() => setDrawer(true)} aria-label="Contents" className="icon-btn"><Icon.chapters /></button>
+          <button onClick={() => setDrawer(true)} aria-label="Contents" className="icon-btn">
+            <Icon.chapters />
+          </button>
         )}
         {header}
       </TopBar>
-      <div className="fixed z-10 h-0.5 bg-accent-light/80 transition-[width]"
-        style={{ top: 'calc(var(--safe-top) + 3.6rem)', left: 'var(--content-left, 0px)', width: `calc((100% - var(--content-left, 0px)) * ${progress})` }} />
+      <div
+        className="fixed z-10 h-0.5 bg-accent-light/80 transition-[width]"
+        style={{
+          top: 'calc(var(--safe-top) + 3.6rem)',
+          left: 'var(--content-left, 0px)',
+          width: `calc((100% - var(--content-left, 0px)) * ${progress})`,
+        }}
+      />
 
       {compiled.length === 0 ? (
         <Empty icon={<Icon.read />} title="Nothing to read yet">
@@ -251,15 +360,26 @@ export function ReviewView(props: Props) {
 
       {/* Contents drawer: chapters, loose notes, and what's been set aside. */}
       {drawer && (
-        <div className="fixed inset-0 z-30 flex justify-end bg-black/55 animate-fade" onClick={() => setDrawer(false)}>
-          <aside className="h-full w-80 max-w-[86%] overflow-y-auto bg-ink-surface p-4 animate-slide-in"
-            style={{ paddingTop: 'calc(var(--safe-top) + 1rem)' }} onClick={(e) => e.stopPropagation()}>
+        <div
+          className="fixed inset-0 z-30 flex justify-end bg-black/55 animate-fade"
+          onClick={() => setDrawer(false)}
+        >
+          <aside
+            className="h-full w-80 max-w-[86%] overflow-y-auto bg-ink-surface p-4 animate-slide-in"
+            style={{ paddingTop: 'calc(var(--safe-top) + 1rem)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
             <p className="eyebrow mb-2">Contents · {compiled.length}</p>
             <ol className="mb-6 space-y-0.5">
               {compiled.map((n, i) => (
                 <li key={n.id}>
-                  <button onClick={() => jump(n.id)} className="flex w-full gap-3 rounded-xl px-2 py-2 text-left text-sm text-paper-dim hover:bg-ink-surface2 hover:text-paper">
-                    <span className="w-5 shrink-0 text-right font-mono text-xs leading-5 text-paper-dimmer">{i + 1}</span>
+                  <button
+                    onClick={() => jump(n.id)}
+                    className="flex w-full gap-3 rounded-xl px-2 py-2 text-left text-sm text-paper-dim hover:bg-ink-surface2 hover:text-paper"
+                  >
+                    <span className="w-5 shrink-0 text-right font-mono text-xs leading-5 text-paper-dimmer">
+                      {i + 1}
+                    </span>
                     <span className="truncate">{chapterLabel(n)}</span>
                   </button>
                 </li>
@@ -271,7 +391,13 @@ export function ReviewView(props: Props) {
                 <ul className="mb-6 space-y-0.5">
                   {loose.map((n) => (
                     <li key={n.id}>
-                      <button onClick={() => { setDrawer(false); props.onEdit(n.id) }} className="w-full truncate rounded-xl px-2 py-2 text-left text-sm text-paper-dim hover:bg-ink-surface2 hover:text-paper">
+                      <button
+                        onClick={() => {
+                          setDrawer(false)
+                          props.onEdit(n.id)
+                        }}
+                        className="w-full truncate rounded-xl px-2 py-2 text-left text-sm text-paper-dim hover:bg-ink-surface2 hover:text-paper"
+                      >
                         {n.title || 'Untitled'}
                       </button>
                     </li>
@@ -283,13 +409,22 @@ export function ReviewView(props: Props) {
               <>
                 <p className="eyebrow mb-2 flex items-center justify-between">
                   Set aside · {removedNotes.length}
-                  <button onClick={props.onClearRemoved} className="normal-case tracking-normal text-paper-dimmer hover:text-paper">Forget all</button>
+                  <button
+                    onClick={props.onClearRemoved}
+                    className="normal-case tracking-normal text-paper-dimmer hover:text-paper"
+                  >
+                    Forget all
+                  </button>
                 </p>
                 <ul className="space-y-0.5">
                   {removedNotes.map((n) => (
                     <li key={n.id}>
-                      <button onClick={() => props.onRestore(n.id)} className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm text-paper-dimmer hover:bg-ink-surface2 hover:text-paper">
-                        <Icon.restore size={15} className="shrink-0" /><span className="truncate">{chapterLabel(n)}</span>
+                      <button
+                        onClick={() => props.onRestore(n.id)}
+                        className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm text-paper-dimmer hover:bg-ink-surface2 hover:text-paper"
+                      >
+                        <Icon.restore size={15} className="shrink-0" />
+                        <span className="truncate">{chapterLabel(n)}</span>
                       </button>
                     </li>
                   ))}
@@ -301,25 +436,70 @@ export function ReviewView(props: Props) {
       )}
 
       <ActionSheet
-        key={active ?? "none"}
+        key={active ?? 'none'}
         note={note}
         atTop={idx === 0}
         atBottom={idx === compiled.length - 1}
         onClose={() => setActive(null)}
-        onEdit={() => { props.onEdit(active!); setActive(null) }}
-        onUp={() => { props.onMove(active!, -1); setActive(null) }}
-        onDown={() => { props.onMove(active!, 1); setActive(null) }}
-        onRemove={() => { props.onRemove(active!); setActive(null) }}
-        onDelete={props.onDelete ? () => { askDelete(active!); setActive(null) } : undefined}
-        onMakeLoose={props.onMakeLoose ? () => { props.onMakeLoose!(active!); setActive(null) } : undefined}
+        onEdit={() => {
+          props.onEdit(active!)
+          setActive(null)
+        }}
+        onUp={() => {
+          props.onMove(active!, -1)
+          setActive(null)
+        }}
+        onDown={() => {
+          props.onMove(active!, 1)
+          setActive(null)
+        }}
+        onRemove={() => {
+          props.onRemove(active!)
+          setActive(null)
+        }}
+        onDelete={
+          props.onDelete
+            ? () => {
+                askDelete(active!)
+                setActive(null)
+              }
+            : undefined
+        }
+        onMakeLoose={
+          props.onMakeLoose
+            ? () => {
+                props.onMakeLoose!(active!)
+                setActive(null)
+              }
+            : undefined
+        }
       />
     </div>
   )
 }
 
-function ActionSheet({ note, atTop, atBottom, onClose, onEdit, onUp, onDown, onRemove, onDelete, onMakeLoose }: {
-  note?: Note; atTop: boolean; atBottom: boolean
-  onClose: () => void; onEdit: () => void; onUp: () => void; onDown: () => void; onRemove: () => void; onDelete?: () => void; onMakeLoose?: () => void
+function ActionSheet({
+  note,
+  atTop,
+  atBottom,
+  onClose,
+  onEdit,
+  onUp,
+  onDown,
+  onRemove,
+  onDelete,
+  onMakeLoose,
+}: {
+  note?: Note
+  atTop: boolean
+  atBottom: boolean
+  onClose: () => void
+  onEdit: () => void
+  onUp: () => void
+  onDown: () => void
+  onRemove: () => void
+  onDelete?: () => void
+  onMakeLoose?: () => void
 }) {
   const [removing, setRemoving] = useState(false)
   return (
@@ -328,7 +508,8 @@ function ActionSheet({ note, atTop, atBottom, onClose, onEdit, onUp, onDown, onR
       {removing ? (
         <>
           <p className="px-4 pb-2 text-sm leading-relaxed text-paper-dim">
-            Make it a loose note to keep it one click away in Contents — or set it aside; you can bring it back any time.
+            Make it a loose note to keep it one click away in Contents — or set it aside; you can bring it
+            back any time.
           </p>
           <SheetItem icon={<Icon.pen />} label="Make it a loose note" onClick={() => onMakeLoose?.()} />
           <SheetItem icon={<Icon.close />} label="Set aside" onClick={onRemove} danger />
@@ -339,8 +520,20 @@ function ActionSheet({ note, atTop, atBottom, onClose, onEdit, onUp, onDown, onR
           <SheetItem icon={<Icon.pen />} label="Edit" onClick={onEdit} />
           <SheetItem icon={<Icon.chevronUp />} label="Move up" onClick={onUp} disabled={atTop} />
           <SheetItem icon={<Icon.chevronDown />} label="Move down" onClick={onDown} disabled={atBottom} />
-          <SheetItem icon={<Icon.close />} label="Take out of the read" onClick={onMakeLoose ? () => setRemoving(true) : onRemove} />
-          {onDelete && <SheetItem icon={<Icon.trash />} label="Delete" hint="Moves to #deleted: search #deleted to find it again" onClick={onDelete} danger />}
+          <SheetItem
+            icon={<Icon.close />}
+            label="Take out of the read"
+            onClick={onMakeLoose ? () => setRemoving(true) : onRemove}
+          />
+          {onDelete && (
+            <SheetItem
+              icon={<Icon.trash />}
+              label="Delete"
+              hint="Moves to #deleted: search #deleted to find it again"
+              onClick={onDelete}
+              danger
+            />
+          )}
         </>
       )}
     </Sheet>

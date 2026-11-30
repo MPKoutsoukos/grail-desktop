@@ -26,7 +26,9 @@ export function useSidecar<T>(
       setValue(norm.current(raw))
       setReady(true)
     })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [home, name, epoch, norm, fb])
 
   useEffect(() => {

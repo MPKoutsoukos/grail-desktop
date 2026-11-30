@@ -5,7 +5,6 @@ import { LinkCards } from '../linkpreview'
 // rendered (Review, editor preview), keeping it out of the initial bundle.
 const MarkdownRenderer = lazy(() => import('./MarkdownRenderer'))
 
-
 export function Markdown({ children }: { children: string }) {
   return (
     <Suspense fallback={<p className="text-paper-dimmer text-sm">…</p>}>
