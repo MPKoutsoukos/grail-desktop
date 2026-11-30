@@ -7,8 +7,8 @@ import { useSidecar } from './useSidecar'
 const normalize = (raw: unknown): SavedView[] => (Array.isArray(raw) ? raw : [])
 
 // Named saved queries, kept in grail-views.json alongside the notes.
-export function useViews(home: Home | null, epoch: number) {
-  const [views, set] = useSidecar<SavedView[]>(home, SIDECARS.views, [], epoch, normalize)
+export function useViews(home: Home | null) {
+  const [views, set] = useSidecar<SavedView[]>(home, SIDECARS.views, [], normalize)
 
   const addView = useCallback(
     (name: string, query: string) => {

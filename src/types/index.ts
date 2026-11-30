@@ -3,7 +3,7 @@ import { DEFAULT_TEMPLATE, type ReviewTemplate } from '../review/templates'
 export type { Theme } from '../theme/themes'
 export type { ReviewTemplate } from '../review/templates'
 
-// The note model is shared with the mobile app and the sync server.
+// The note model is shared with the Android app (@grail/core).
 export type { Note, NoteType } from '@grail/core'
 
 // A named, persisted query (see notes/filter.ts for the grammar).

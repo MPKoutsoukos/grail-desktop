@@ -2,14 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Home } from '@grail/core'
 import { useLatest } from './useLatest'
 
-// A JSON file in the home, as React state. It re-reads when the home or the
-// sync epoch changes, and writes only on real user changes — never echoing a
-// load back to disk, which would wake sync for nothing.
+// A JSON file in the notes folder as React state. It is written back only after a real
+// change, never just because it was loaded.
 export function useSidecar<T>(
   home: Home | null,
   name: string,
   fallback: T,
-  epoch: number,
   normalize: (raw: unknown) => T = (x) => x as T,
 ) {
   const [value, setValue] = useState<T>(fallback)
@@ -29,7 +27,7 @@ export function useSidecar<T>(
     return () => {
       cancelled = true
     }
-  }, [home, name, epoch, norm, fb])
+  }, [home, name, norm, fb])
 
   useEffect(() => {
     if (!home || !dirty.current) return

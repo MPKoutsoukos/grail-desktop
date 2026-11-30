@@ -4,18 +4,11 @@ import type { Home } from '@grail/core'
 export const HomeContext = createContext<Home | null>(null)
 export const useHomeCtx = () => useContext(HomeContext)
 
-/** Resolve an attachment in the home into a displayable src; refreshes when sync replaces it. */
+/** Loads a picture from the notes folder as a displayable src. */
 export function useImage(name: string | undefined): string | null {
   const home = useHomeCtx()
   // Remember which file the src belongs to, so a stale image never shows for a new name.
   const [loaded, setLoaded] = useState<{ name: string; src: string } | null>(null)
-  const [bump, setBump] = useState(0)
-  useEffect(() => {
-    if (!home || !name) return
-    return home.onRemote((names) => {
-      if (names.includes(name)) setBump((b) => b + 1)
-    })
-  }, [home, name])
   useEffect(() => {
     if (!home || !name) return
     let cancelled = false
@@ -28,6 +21,6 @@ export function useImage(name: string | undefined): string | null {
     return () => {
       cancelled = true
     }
-  }, [home, name, bump])
+  }, [home, name])
   return loaded && loaded.name === name ? loaded.src : null
 }

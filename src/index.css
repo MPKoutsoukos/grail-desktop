@@ -115,7 +115,7 @@ body {
   }
 }
 
-/* The "seal" pulses while a sync is running. */
+/* A slow pulse, used on the splash wordmark while loading. */
 @keyframes breathe {
   0%,
   100% {
