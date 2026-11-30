@@ -308,9 +308,9 @@ export function DrawingCanvas({
   // Flush on unmount too: leaving via the system back gesture tears this down
   // before the debounce above can fire, which would otherwise lose the last edits.
   useEffect(() => {
-    // Deliberately reads the latest persist at unmount time.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     return () => {
+      // Deliberately reads the latest persist function at unmount time.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       if (dirty.current) void persistRef.current()
     }
   }, [persistRef])

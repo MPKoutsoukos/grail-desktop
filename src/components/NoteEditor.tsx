@@ -35,30 +35,8 @@ const TOOLS = [
   { I: Icon.hash, t: 'Tag' },
 ]
 
-type Text = { title: string; body: string }
-const same = (a: Text, b: Text) => a.title === b.title && a.body === b.body
-
-function Banner({ text, onMine, onTheirs }: { text: string; onMine: () => void; onTheirs: () => void }) {
-  return (
-    <div
-      role="alert"
-      className="card mb-5 flex flex-col gap-3 border border-amber-400/30 p-4 animate-fade-in sm:flex-row sm:items-center"
-    >
-      <p className="flex min-w-0 flex-1 items-start gap-3 text-sm leading-relaxed text-paper">
-        <Icon.alert className="mt-0.5 shrink-0 text-amber-400" size={18} />
-        {text}
-      </p>
-      <div className="flex justify-end gap-2">
-        <button onClick={onTheirs} className="btn-quiet h-9 min-h-0 px-3 text-sm">
-          Take theirs
-        </button>
-        <button onClick={onMine} className="btn-primary h-9 min-h-0 px-3 text-sm">
-          Keep mine
-        </button>
-      </div>
-    </div>
-  )
-}
+type Draft = { title: string; body: string }
+const same = (a: Draft, b: Draft) => a.title === b.title && a.body === b.body
 
 export function NoteEditor({
   note,
@@ -79,39 +57,12 @@ export function NoteEditor({
   const [title, setTitle] = useState(note.title)
   const [body, setBody] = useState(note.body)
   const [preview, setPreview] = useState(false)
-  // What this editor last wrote (or loaded): anything else arriving in `note` came from sync.
-  const [persisted, setPersisted] = useState<Text>({ title: note.title, body: note.body })
-  const [seen, setSeen] = useState<Text>({ title: note.title, body: note.body })
-  const [incoming, setIncoming] = useState<Text | null>(null)
-  const [flash, setFlash] = useState(false)
+  // What was last saved (or loaded), to tell whether there are unsaved changes.
+  const [persisted, setPersisted] = useState<Draft>({ title: note.title, body: note.body })
   const image = useImage(note.mediaPath)
-
-  // A new version of this note arrived (React's "adjust state on prop change" pattern).
-  const arrived = { title: note.title, body: note.body }
-  if (!same(arrived, seen)) {
-    setSeen(arrived)
-    if (!same(arrived, persisted)) {
-      if (same({ title, body }, persisted)) {
-        // Nothing unsaved here: just show the latest.
-        setTitle(arrived.title)
-        setBody(arrived.body)
-        setPersisted(arrived)
-        setFlash(true)
-      } else {
-        setIncoming(arrived) // you're mid-sentence: ask
-      }
-    }
-  }
-  useEffect(() => {
-    if (!flash) return
-    const t = setTimeout(() => setFlash(false), 2500)
-    return () => clearTimeout(t)
-  }, [flash])
 
   const current = { title, body }
   const dirty = !same(current, persisted)
-  const paused = !!incoming
-  const saved = !dirty
   const bodyRef = useRef<HTMLTextAreaElement>(null)
   const pendingSel = useRef<[number, number] | null>(null)
 
@@ -131,15 +82,15 @@ export function NoteEditor({
     }
   }, [body])
 
-  // Autosave, debounced; paused while a decision is pending.
+  // Autosave a moment after the last keystroke.
   useEffect(() => {
-    if (!dirty || paused) return
+    if (!dirty) return
     const t = setTimeout(() => {
       onSave({ ...note, title, body })
       setPersisted({ title, body })
     }, 600)
     return () => clearTimeout(t)
-  }, [title, body, dirty, paused, note, onSave])
+  }, [title, body, dirty, note, onSave])
 
   // Leaving (button, Esc, back) never drops the last few keystrokes.
   const latest = useLatest({ note, title, body, dirty, onSave })
@@ -150,19 +101,6 @@ export function NoteEditor({
     },
     [latest],
   )
-
-  const keepMine = () => {
-    setIncoming(null)
-    onSave({ ...note, title, body })
-    setPersisted({ title, body })
-  }
-  const takeTheirs = () => {
-    if (!incoming) return
-    setTitle(incoming.title)
-    setBody(incoming.body)
-    setPersisted(incoming)
-    setIncoming(null)
-  }
 
   const close = () => onClose()
   // Ctrl+Enter or Ctrl+S: Save and close (it saves as you type; closing saves the last keystrokes).
@@ -193,8 +131,8 @@ export function NoteEditor({
   const edit = (fn: (s: number, e: number, sel: string) => { text: string; sel: [number, number] }) => {
     const el = bodyRef.current
     if (!el) return
-    const s = el.selectionStart,
-      e = el.selectionEnd
+    const s = el.selectionStart
+    const e = el.selectionEnd
     const { text, sel } = fn(s, e, body.slice(s, e))
     setBody(body.slice(0, s) + text + body.slice(e))
     pendingSel.current = sel
@@ -247,9 +185,8 @@ export function NoteEditor({
       <TopBar
         onBack={showBack ? close : undefined}
         title={
-          <span className={`text-xs transition-colors ${flash ? 'text-accent-light' : 'text-paper-dimmer'}`}>
-            {flash ? 'Updated from another device' : paused ? 'Waiting for you' : saved ? 'Saved' : 'Saving…'}{' '}
-            · {words} {words === 1 ? 'word' : 'words'}
+          <span className="text-xs text-paper-dimmer">
+            {dirty ? 'Saving…' : 'Saved'} · {words} {words === 1 ? 'word' : 'words'}
           </span>
         }
       >
@@ -272,14 +209,6 @@ export function NoteEditor({
           <Icon.check size={16} /> Save
         </button>
       </TopBar>
-
-      {incoming && (
-        <Banner
-          text="This note changed on another device while you were writing."
-          onMine={keepMine}
-          onTheirs={takeTheirs}
-        />
-      )}
 
       <input
         value={title}
