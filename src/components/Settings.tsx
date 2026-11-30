@@ -15,20 +15,20 @@ const TEMPLATE_ICON: Record<ReviewTemplate, React.ReactNode> = {
 }
 
 function Swatch({ theme, active, onClick }: { theme: Theme; active: boolean; onClick: () => void }) {
-  const c = theme.colors
+  const preview = theme.colors
   return (
     <button
       onClick={onClick}
       aria-pressed={active}
       className={`overflow-hidden rounded-2xl border-2 text-left transition ${active ? 'border-accent-light' : 'border-transparent hover:border-ink-surface2'}`}
     >
-      <div className="p-3" style={{ background: c.ink }}>
-        <div className="mb-2 h-2 w-10 rounded-full" style={{ background: c.paper }} />
-        <div className="mb-3 h-2 w-16 rounded-full" style={{ background: c.paperDimmer }} />
+      <div className="p-3" style={{ background: preview.ink }}>
+        <div className="mb-2 h-2 w-10 rounded-full" style={{ background: preview.paper }} />
+        <div className="mb-3 h-2 w-16 rounded-full" style={{ background: preview.paperDimmer }} />
         <div className="flex gap-1.5">
-          <span className="h-4 w-4 rounded-full" style={{ background: c.accent }} />
-          <span className="h-4 w-4 rounded-full" style={{ background: c.accentLight }} />
-          <span className="h-4 w-4 rounded-full" style={{ background: c.inkSurface2 }} />
+          <span className="h-4 w-4 rounded-full" style={{ background: preview.accent }} />
+          <span className="h-4 w-4 rounded-full" style={{ background: preview.accentLight }} />
+          <span className="h-4 w-4 rounded-full" style={{ background: preview.inkSurface2 }} />
         </div>
       </div>
       <p className="bg-ink-surface px-3 py-1.5 text-xs text-paper">{theme.name}</p>
@@ -113,8 +113,8 @@ export function Settings({
           title="Import a theme"
           hint="From a .json file"
           onClick={async () => {
-            const t = await importThemeFile()
-            if (t) onUpdate('theme', t)
+            const theme = await importThemeFile()
+            if (theme) onUpdate('theme', theme)
           }}
         />
         <Row

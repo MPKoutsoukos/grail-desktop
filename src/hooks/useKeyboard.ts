@@ -21,7 +21,7 @@ export function useKeyboard(actions: KeyboardActions) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const a = latest.current
+      const actions = latest.current
       const mod = e.ctrlKey || e.metaKey
       const target = e.target as HTMLElement | null
       const typing =
@@ -30,30 +30,30 @@ export function useKeyboard(actions: KeyboardActions) {
 
       if (e.key === 'Escape') {
         if (e.defaultPrevented) return
-        if (a.shortcutsOpen) {
-          a.setShortcutsOpen(false)
+        if (actions.shortcutsOpen) {
+          actions.setShortcutsOpen(false)
           handled()
-        } else if (a.back()) {
+        } else if (actions.back()) {
           handled()
         }
       } else if (mod && e.key.toLowerCase() === 'n') {
         handled()
-        a.newNote('text')
+        actions.newNote('text')
       } else if (mod && e.key === ',') {
         handled()
-        a.openSettings()
+        actions.openSettings()
       } else if (mod && !e.shiftKey && e.key in TAB_KEYS) {
         // Ctrl+1/2/3 switch tabs from anywhere; an open note closes (and saves).
         handled()
-        a.showTab(TAB_KEYS[e.key as keyof typeof TAB_KEYS])
+        actions.showTab(TAB_KEYS[e.key as keyof typeof TAB_KEYS])
       } else if ((mod && e.key.toLowerCase() === 'f') || (!typing && !mod && e.key === '/')) {
         handled()
-        a.showTab('browse')
+        actions.showTab('browse')
         // Wait for the notes list to render before focusing its search field.
         setTimeout(() => document.querySelector<HTMLInputElement>('[data-search]')?.focus(), 60)
       } else if (!typing && !mod && e.key === '?') {
         handled()
-        a.setShortcutsOpen(true)
+        actions.setShortcutsOpen(true)
       }
     }
     window.addEventListener('keydown', onKey)

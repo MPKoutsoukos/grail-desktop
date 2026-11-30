@@ -1,8 +1,8 @@
-// Link previews, as chat apps show them and as the Android app does: under a note, a card for each link with the
-// page's title, a line about it, its picture and the site. grail only goes online for one when you ask (Preview,
-// then Show), or for every link once you've chosen "Always" (Settings → Link previews). It fetches that one page
-// (for YouTube, YouTube's own oEmbed description of the video) through Tauri's native HTTP client, so sites can't
-// block it the way they block in-browser requests, and keeps the preview on this computer so it isn't fetched again.
+// Link preview cards (title, description, image, site) under links in notes, as on the phone.
+// Privacy: a page is only fetched when the user clicks Preview and confirms, or for every link once
+// "Always" is on (Settings → Link previews). For YouTube we ask YouTube's oEmbed endpoint instead.
+// Requests go through Tauri's HTTP client rather than the webview's fetch, so CORS doesn't block them.
+// Previews are cached in the app's own storage, not in the notes folder.
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
@@ -18,7 +18,7 @@ const siteOf = (url: string) =>
   (/^https?:\/\/([^/?#:]+)/i.exec(url)?.[1] ?? url).replace(/^www\./i, '').toLowerCase()
 const originOf = (url: string) => /^(https?:\/\/[^/?#]+)/i.exec(url)?.[1] ?? ''
 
-// ---------- "Always" or ask: the setting, given by the app ----------
+// The "Always" setting, passed down from the app's settings.
 
 const Ctx = createContext<{ always: boolean; setAlways: (v: boolean) => void }>({
   always: false,
@@ -36,7 +36,7 @@ export function PreviewsProvider({
   return <Ctx.Provider value={{ always, setAlways }}>{children}</Ctx.Provider>
 }
 
-// ---------- kept on this computer (the app's own storage, not the notes folder) ----------
+// Cache, in the app's own storage.
 
 const KEY = 'grail-link-previews'
 const MAX_PICTURE = 600 * 1024
@@ -60,47 +60,50 @@ function keep(url: string, p: Preview) {
       /* full */
     }
   }
-  listeners.forEach((f) => f())
+  listeners.forEach((listener) => listener())
 }
 
-// ---------- fetching one ----------
-
-const get = (url: string, init: RequestInit = {}) => {
-  const ctl = new AbortController()
-  const t = setTimeout(() => ctl.abort(), 10_000)
-  return (IS_TAURI ? tauriFetch : fetch)(url, { ...init, signal: ctl.signal }).finally(() => clearTimeout(t))
+/** fetch (Tauri's HTTP client in the desktop app) with a 10 second timeout. */
+const fetchWithTimeout = (url: string, init: RequestInit = {}) => {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 10_000)
+  return (IS_TAURI ? tauriFetch : fetch)(url, { ...init, signal: controller.signal }).finally(() =>
+    clearTimeout(timeout),
+  )
 }
 
-async function picture(pageUrl: string, src: string | null | undefined): Promise<string | null> {
+function absoluteUrl(pageUrl: string, url: string) {
+  if (url.startsWith('//')) return `https:${url}`
+  if (url.startsWith('/')) return originOf(pageUrl) + url
+  if (/^https?:/i.test(url)) return url
+  return `${originOf(pageUrl)}/${url}`
+}
+
+/** Downloads a preview image as a data URL (null if it fails, isn't an image, or is too big). */
+async function imageDataUrl(pageUrl: string, src: string | null | undefined): Promise<string | null> {
   if (!src) return null
-  const abs = src.startsWith('//')
-    ? `https:${src}`
-    : src.startsWith('/')
-      ? originOf(pageUrl) + src
-      : /^https?:/i.test(src)
-        ? src
-        : `${originOf(pageUrl)}/${src}`
+  const absolute = absoluteUrl(pageUrl, src)
   try {
-    const r = await get(abs)
-    if (!r.ok) return null
-    const blob = await r.blob()
+    const response = await fetchWithTimeout(absolute)
+    if (!response.ok) return null
+    const blob = await response.blob()
     if (blob.size > MAX_PICTURE || !blob.type.startsWith('image/')) return null
-    return await new Promise<string>((res, rej) => {
-      const f = new FileReader()
-      f.onload = () => res(String(f.result))
-      f.onerror = rej
-      f.readAsDataURL(blob)
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = reject
+      reader.readAsDataURL(blob)
     })
   } catch {
     return null
   }
 }
 
-function meta(doc: Document, ...names: string[]): string {
-  for (const n of names) {
-    const el = doc.querySelector(`meta[property="${n}"], meta[name="${n}"]`)
-    const v = el?.getAttribute('content')?.trim()
-    if (v) return v
+function metaContent(doc: Document, ...names: string[]): string {
+  for (const name of names) {
+    const tag = doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`)
+    const content = tag?.getAttribute('content')?.trim()
+    if (content) return content
   }
   return ''
 }
@@ -108,36 +111,36 @@ function meta(doc: Document, ...names: string[]): string {
 async function fetchPreview(url: string): Promise<Preview> {
   const site = siteOf(url)
   if (/(^|\.)(youtube\.com|youtu\.be)$/.test(site)) {
-    const r = await get(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`)
-    if (r.ok) {
-      const j = await r.json()
+    const response = await fetchWithTimeout(
+      `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`,
+    )
+    if (response.ok) {
+      const video = await response.json()
       return {
-        title: String(j.title ?? ''),
-        description: String(j.author_name ?? ''),
+        title: String(video.title ?? ''),
+        description: String(video.author_name ?? ''),
         site: 'YouTube',
-        image: await picture(url, j.thumbnail_url),
+        image: await imageDataUrl(url, video.thumbnail_url),
         at: Date.now(),
       }
     }
   }
-  const r = await get(url, {
+  const response = await fetchWithTimeout(url, {
     headers: { Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en' },
   })
-  if (!r.ok) throw new Error(`The page answered ${r.status}`)
-  if ((r.headers.get('content-type') ?? '').startsWith('image/'))
-    return { title: '', description: '', site, image: await picture(url, url), at: Date.now() }
+  if (!response.ok) throw new Error(`The page answered ${response.status}`)
+  if ((response.headers.get('content-type') ?? '').startsWith('image/'))
+    return { title: '', description: '', site, image: await imageDataUrl(url, url), at: Date.now() }
   // Parsed as an inert document: nothing in it runs, loads or touches the app.
-  const doc = new DOMParser().parseFromString((await r.text()).slice(0, 500_000), 'text/html')
+  const doc = new DOMParser().parseFromString((await response.text()).slice(0, 500_000), 'text/html')
   return {
-    title: meta(doc, 'og:title', 'twitter:title') || doc.title.trim(),
-    description: meta(doc, 'og:description', 'twitter:description', 'description'),
-    site: meta(doc, 'og:site_name') || site,
-    image: await picture(url, meta(doc, 'og:image', 'og:image:url', 'twitter:image')),
+    title: metaContent(doc, 'og:title', 'twitter:title') || doc.title.trim(),
+    description: metaContent(doc, 'og:description', 'twitter:description', 'description'),
+    site: metaContent(doc, 'og:site_name') || site,
+    image: await imageDataUrl(url, metaContent(doc, 'og:image', 'og:image:url', 'twitter:image')),
     at: Date.now(),
   }
 }
-
-// ---------- the cards ----------
 
 export function LinkCards({ text }: { text: string }) {
   const urls = urlsIn(text).slice(0, 5)
@@ -153,21 +156,21 @@ export function LinkCards({ text }: { text: string }) {
 
 function LinkCard({ url }: { url: string }) {
   const { always, setAlways } = useContext(Ctx)
-  const [p, setP] = useState<Preview | null>(() => all()[url] ?? null)
+  const [preview, setPreview] = useState<Preview | null>(() => all()[url] ?? null)
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const site = siteOf(url)
 
   useEffect(() => {
-    const refresh = () => setP(all()[url] ?? null)
+    const refresh = () => setPreview(all()[url] ?? null)
     listeners.add(refresh)
     return () => {
       listeners.delete(refresh)
     }
   }, [url])
 
-  const go = async () => {
+  const load = async () => {
     setAsking(false)
     setBusy(true)
     setError(null)
@@ -179,14 +182,15 @@ function LinkCard({ url }: { url: string }) {
       setBusy(false)
     }
   }
-  // (started on the next tick, not inside the effect itself)
+  // With "Always" on, fetch as soon as the card shows. Started from a timeout so the state updates in
+  // load() don't run synchronously inside the effect.
   useEffect(() => {
-    if (!always || p || busy || error) return
-    const t = setTimeout(() => void go(), 0)
-    return () => clearTimeout(t)
+    if (!always || preview || busy || error) return
+    const timer = setTimeout(() => void load(), 0)
+    return () => clearTimeout(timer)
   }, [always]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (p) {
+  if (preview) {
     return (
       <a
         href={url}
@@ -194,13 +198,15 @@ function LinkCard({ url }: { url: string }) {
         rel="noreferrer"
         className="card block overflow-hidden transition hover:border-ink-surface2"
       >
-        {p.image && <img src={p.image} alt="" className="aspect-[1.91] w-full object-cover" />}
+        {preview.image && <img src={preview.image} alt="" className="aspect-[1.91] w-full object-cover" />}
         <div className="space-y-1 p-3">
-          <p className="eyebrow">{p.site}</p>
-          {p.title && (
-            <p className="line-clamp-2 font-serif text-[17px] leading-snug text-paper">{p.title}</p>
+          <p className="eyebrow">{preview.site}</p>
+          {preview.title && (
+            <p className="line-clamp-2 font-serif text-[17px] leading-snug text-paper">{preview.title}</p>
           )}
-          {p.description && <p className="line-clamp-2 text-sm text-paper-dim">{p.description}</p>}
+          {preview.description && (
+            <p className="line-clamp-2 text-sm text-paper-dim">{preview.description}</p>
+          )}
         </div>
       </a>
     )
@@ -219,7 +225,7 @@ function LinkCard({ url }: { url: string }) {
           <button
             className="btn-quiet h-9 min-h-0 shrink-0 px-3 text-sm"
             disabled={busy}
-            onClick={() => (error ? void go() : setAsking(true))}
+            onClick={() => (error ? void load() : setAsking(true))}
           >
             {busy ? <Icon.spinner size={16} className="animate-spin" /> : <Icon.eye size={16} />}
             {busy ? 'Fetching…' : error ? 'Try again' : 'Preview'}
@@ -233,14 +239,14 @@ function LinkCard({ url }: { url: string }) {
             picture. It only goes online when you ask, and sends nothing but the request for that page.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button className="btn-quiet h-9 min-h-0 px-3" onClick={() => void go()}>
+            <button className="btn-quiet h-9 min-h-0 px-3" onClick={() => void load()}>
               Show
             </button>
             <button
               className="btn-quiet h-9 min-h-0 px-3"
               onClick={() => {
                 setAlways(true)
-                void go()
+                void load()
               }}
             >
               Always
