@@ -1,6 +1,6 @@
 {
   "version": "1.1.1",
-  "build": 50,
+  "build": 55,
   "env": "dev",
-  "grailCommit": "9b39737bd9ff2922dc4fd62ce692633be1d577dc"
+  "grailCommit": "7b97820b5417f3309744e5ac098e977323c1be95"
 }
