@@ -119,7 +119,7 @@ export const Icon = {
   rows: wrap(Rows3),
 }
 
-/** grail's mark: just the word, in Newsreader, as on the app icon (the chalice is gone). */
+/** grail's wordmark: the word in Newsreader, as on the app icon. */
 export function Wordmark({ size = 28, className = '' }: { size?: number; className?: string }) {
   return (
     <span className={`font-serif leading-none tracking-[-0.01em] ${className}`} style={{ fontSize: size }}>

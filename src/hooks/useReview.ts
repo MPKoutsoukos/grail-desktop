@@ -37,8 +37,8 @@ function orderedIds(eligible: Note[], rs: ReviewState): string[] {
 
 // Review arrangements keyed by context: '' = the global review, a category name =
 // that category's own review, each with an independent order + removed set.
-export function useReview(home: Home | null, epoch: number) {
-  const [map, set] = useSidecar<ReviewMap>(home, SIDECARS.review, {}, epoch, normalize)
+export function useReview(home: Home | null) {
+  const [map, set] = useSidecar<ReviewMap>(home, SIDECARS.review, {}, normalize)
 
   const patch = useCallback(
     (key: string, fn: (rs: ReviewState) => ReviewState) => {

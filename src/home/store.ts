@@ -1,5 +1,5 @@
 // The desktop app's FileStores: a real folder through Tauri, or IndexedDB for
-// the web build. Notes, sync and everything else sit on @grail/core's FileStore.
+// the web build. Notes and everything else sit on @grail/core's FileStore.
 
 import {
   parseFrontmatter,
