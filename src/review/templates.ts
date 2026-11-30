@@ -1,7 +1,5 @@
-// Review templates (Ch16): a template decides HOW the Review read renders the
-// stitched continuous document — not what's in it. The four built-ins are layout
-// algorithms (see ReviewView); this module just names them for the Settings
-// picker. No app imports → `types` depends on it (mirrors theme/themes.ts).
+// The Read layouts offered in Settings → Reading. They only change how Read shows the notes, not
+// which notes it shows; the layouts themselves are in components/review/ReviewLayout.tsx.
 
 export type ReviewTemplate = 'manuscript' | 'timeline' | 'codex' | 'cards'
 

@@ -11,18 +11,18 @@ export interface HomeFolder {
   value?: string
 }
 
-const w = (typeof window === 'undefined' ? {} : window) as { __TAURI_INTERNALS__?: unknown }
-export const IS_TAURI = !!w.__TAURI_INTERNALS__
+const globals = (typeof window === 'undefined' ? {} : window) as { __TAURI_INTERNALS__?: unknown }
+export const IS_TAURI = !!globals.__TAURI_INTERNALS__
 
 const LS_HOME = 'grail_home'
 const LS_CONFIRM = 'grail_folder_confirm'
 
-export function loadFolder(): HomeFolder | null {
+function loadFolder(): HomeFolder | null {
   try {
     const raw = localStorage.getItem(LS_HOME)
     if (!raw) return null
-    const c = JSON.parse(raw) as { kind: string; value?: string }
-    if (c.kind === 'tauri' || c.kind === 'tauri-default') return c as HomeFolder
+    const saved = JSON.parse(raw) as { kind: string; value?: string }
+    if (saved.kind === 'tauri' || saved.kind === 'tauri-default') return saved as HomeFolder
     return { kind: 'browser' }
   } catch {
     return null
@@ -44,16 +44,13 @@ export function currentFolder(): HomeFolder {
   return loadFolder() ?? { kind: IS_TAURI ? 'tauri-default' : 'browser' }
 }
 
-/** A stable key for per-home device state. */
-export const folderKey = (c: HomeFolder) => `${c.kind}:${c.value ?? ''}`
-
 /** The default home for a new install: a "grail" folder in Documents, easy to find and back up. */
 export async function defaultFolder(): Promise<HomeFolder> {
   const { documentDir, join } = await import('@tauri-apps/api/path')
   return { kind: 'tauri', value: await join(await documentDir(), 'grail') }
 }
 
-/** The folder's full path on this computer, to show the person where their notes are. */
+/** The folder's full path on this computer, to show the user where their notes are. */
 export async function folderPath(c: HomeFolder): Promise<string> {
   switch (c.kind) {
     case 'tauri':
@@ -88,8 +85,8 @@ export function askToConfirm(first: boolean) {
 }
 export function pendingConfirm(): 'first' | 'change' | null {
   try {
-    const v = localStorage.getItem(LS_CONFIRM)
-    return v === 'first' || v === 'change' ? v : null
+    const value = localStorage.getItem(LS_CONFIRM)
+    return value === 'first' || value === 'change' ? value : null
   } catch {
     return null
   }

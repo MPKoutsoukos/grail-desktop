@@ -16,14 +16,14 @@ const VAR: Record<keyof ThemeColors, string> = {
 }
 
 function hexToChannels(hex: string): string {
-  const h = hex.replace('#', '')
+  const digits = hex.replace('#', '')
   const full =
-    h.length === 3
-      ? h
+    digits.length === 3
+      ? digits
           .split('')
           .map((c) => c + c)
           .join('')
-      : h
+      : digits
   const n = parseInt(full, 16)
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
 }

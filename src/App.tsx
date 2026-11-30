@@ -7,12 +7,10 @@ import { useSettings } from './hooks/useSettings'
 import { useViews } from './hooks/useViews'
 import { HomeContext } from './hooks/useImage'
 import { pickImages, type ScreenshotRef } from './native/pick'
-import { categoryPool, excerpt, isDeleted, looseTitle, noteKind, type Home } from '@grail/core'
-import { format } from 'date-fns'
+import { categoryPool, isDeleted, looseTitle, noteKind } from '@grail/core'
 import { applyTheme } from './theme/themes'
 import { clearConfirm, currentFolder, folderLabel, folderNeeded, pendingConfirm } from './home/folder'
 import { NotesPane } from './components/NotesPane'
-import { pickEcho } from './notes/echo'
 import { Sidebar, type Section as Tab } from './components/Sidebar'
 import { CategoriesView } from './components/CategoriesView'
 import { NoteEditor } from './components/NoteEditor'
@@ -23,9 +21,12 @@ import { Shortcuts } from './components/Shortcuts'
 import { About, Licences } from './components/About'
 import { PreviewsProvider } from './linkpreview'
 import { CoverScreen } from './components/CoverScreen'
-import { FolderChosen, FolderPicker, Tour } from './components/FolderPicker'
+import { FolderChosen, FolderPicker } from './components/FolderPicker'
+import { Tour } from './components/Tour'
 import { DrawingCanvas } from './components/DrawingCanvas'
-import { Icon, Wordmark } from './ui/icons'
+import { FolderError, NothingOpen, Splash } from './components/StatusScreens'
+import { saveDrawing } from './home/saveDrawing'
+import { sessionFlag, setSessionFlag } from './session'
 import type { Note, NoteType } from './types'
 
 type Overlay = 'settings' | 'about' | 'licences' | null
@@ -46,17 +47,18 @@ function App() {
   const [tab, setTab] = useState<Tab>('browse')
   const [openId, setOpenId] = useState<string | null>(null)
   const [overlay, setOverlay] = useState<Overlay>(null)
-  const [scoped, setScoped] = useState<string | null>(null) // a #tag whose read is open
+  const [readTag, setReadTag] = useState<string | null>(null) // a #tag whose Read is open
   const [search, setSearch] = useState('')
   const [importing, setImporting] = useState<ScreenshotRef[]>([])
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
-  // First start and folder changes.
-  const [tourDone, setTourDone] = useState(false) // on first start the tour comes before the folder choice
+  // First run and folder changes.
+  const [tourDone, setTourDone] = useState(false) // on first run the tour comes before the folder choice
   const [touring, setTouring] = useState(false) // Settings → Show the tour
   const [changingFolder, setChangingFolder] = useState(false)
-  const [confirm, setConfirm] = useState(pendingConfirm) // a folder was just chosen: say which one is in use
-  const [entered, setEntered] = useState(() => sessionFlag('grail_entered'))
+  // Set after the window reloads into a newly chosen folder: show which folder is now in use.
+  const [folderConfirm, setFolderConfirm] = useState(pendingConfirm)
+  const [entered, setEntered] = useState(() => sessionFlag('grail_entered')) // past the cover screen
 
   useEffect(() => {
     applyTheme(settings.theme)
@@ -66,13 +68,13 @@ function App() {
   }, [settings.readingFont])
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [tab, openId, overlay, scoped])
+  }, [tab, openId, overlay, readTag])
 
-  /** Closes the open note, overlay and tag read. */
+  /** Closes the open note, overlay and tag Read. */
   const closeAll = () => {
     setOpenId(null)
     setOverlay(null)
-    setScoped(null)
+    setReadTag(null)
   }
   const showTab = (next: Tab) => {
     closeAll()
@@ -88,12 +90,12 @@ function App() {
   }
 
   // Back (mouse back button, browser back, Esc) closes the topmost thing.
-  const current = useLatest({ openId, overlay, scoped })
+  const current = useLatest({ openId, overlay, readTag })
   const back = useCallback(() => {
-    const { openId, overlay, scoped } = current.current
+    const { openId, overlay, readTag } = current.current
     if (openId) setOpenId(null)
     else if (overlay) setOverlay(OVERLAY_PARENT[overlay])
-    else if (scoped) setScoped(null)
+    else if (readTag) setReadTag(null)
     else return false
     return true
   }, [current])
@@ -103,8 +105,8 @@ function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [back])
   useEffect(() => {
-    if (openId || overlay || scoped) window.history.pushState({ grail: true }, '')
-  }, [openId, overlay, scoped])
+    if (openId || overlay || readTag) window.history.pushState({ grail: true }, '')
+  }, [openId, overlay, readTag])
 
   useKeyboard({
     back,
@@ -115,10 +117,10 @@ function App() {
     setShortcutsOpen,
   })
 
-  // ---- screens before the main app: folder choice, tour, errors, cover, loading ----
+  // Screens shown instead of the app: first run, the tour, changing folder, errors, cover, loading.
   if (folderNeeded()) {
     return tourDone ? (
-      <FolderPicker onChosen={(c, o) => void setFolder(c, o)} />
+      <FolderPicker onChosen={(folder, options) => void setFolder(folder, options)} />
     ) : (
       <Tour welcome onDone={() => setTourDone(true)} />
     )
@@ -130,7 +132,7 @@ function App() {
         initial={false}
         current={currentFolder()}
         noteCount={notes.length}
-        onChosen={(c, o) => void setFolder(c, o)}
+        onChosen={(folder, options) => void setFolder(folder, options)}
         onCancel={() => setChangingFolder(false)}
       />
     )
@@ -150,15 +152,15 @@ function App() {
     )
   }
   if (loading || !home) return <Splash />
-  if (confirm) {
+  if (folderConfirm) {
     const done = () => {
       clearConfirm()
-      setConfirm(null)
+      setFolderConfirm(null)
     }
     return (
       <FolderChosen
         folder={currentFolder()}
-        first={confirm === 'first'}
+        first={folderConfirm === 'first'}
         notes={notes.length}
         plain={notes.filter((n) => n.plain).length}
         onDone={done}
@@ -170,7 +172,6 @@ function App() {
     )
   }
 
-  // ---- the main app ------------------------------------------------------------
   const timeline = notes.filter((n) => noteKind(n) === 'timeline' && !isDeleted(n))
   const loose = notes.filter((n) => noteKind(n) === 'loose' && !isDeleted(n))
   const mainRead = review.view('', timeline)
@@ -189,7 +190,7 @@ function App() {
     const question = isDeleted(note)
       ? 'This note is already in #deleted. Delete it for good? Its file and pictures go, and it can’t be brought back.'
       : 'Delete this note? It moves to #deleted: hidden everywhere, but search #deleted to find it again.'
-    if (window.confirm(question)) {
+    if (confirm(question)) {
       if (openId === id) setOpenId(null)
       void deleteNote(id)
     }
@@ -206,9 +207,9 @@ function App() {
 
   // Notes tab: sidebar | note list | open note. Everything else: sidebar | page.
   const openNote = notes.find((n) => n.id === openId) ?? null
-  const withList = tab === 'browse' && !overlay && !scoped
+  const withList = tab === 'browse' && !overlay && !readTag
 
-  const page = (() => {
+  const renderPage = () => {
     if (openNote?.type === 'drawing') {
       return (
         <DrawingCanvas
@@ -264,11 +265,11 @@ function App() {
         />
       )
     }
-    if (scoped) {
-      const tagRead = review.view(scoped, categoryPool(notes, scoped))
+    if (readTag) {
+      const tagRead = review.view(readTag, categoryPool(notes, readTag))
       return (
         <ReviewView
-          title={`#${scoped}`}
+          title={`#${readTag}`}
           template={settings.reviewTemplate}
           compiled={tagRead.compiled}
           removedNotes={tagRead.removedNotes}
@@ -278,7 +279,7 @@ function App() {
           onDelete={deleteNote}
           onRestore={tagRead.restore}
           onClearRemoved={tagRead.clearRemoved}
-          onExit={() => setScoped(null)}
+          onExit={() => setReadTag(null)}
         />
       )
     }
@@ -307,7 +308,7 @@ function App() {
           onOpen={open}
           onSaveView={addView}
           onDeleteView={removeView}
-          onReview={setScoped}
+          onReview={setReadTag}
           header={null}
         />
       )
@@ -315,7 +316,7 @@ function App() {
     return (
       <NothingOpen notes={notes} echoes={settings.echoes} onOpen={open} onNew={() => void newNote('text')} />
     )
-  })()
+  }
 
   const left = withList ? '34rem' : '14rem' // sidebar 14rem, plus 20rem for the note list
   return (
@@ -330,7 +331,7 @@ function App() {
           onSearch={setSearch}
           onReadTag={(tag) => {
             closeAll()
-            setScoped(tag)
+            setReadTag(tag)
           }}
           onNew={(type) => {
             showTab('browse')
@@ -354,7 +355,7 @@ function App() {
           </div>
         )}
         <main style={{ paddingLeft: left, ['--content-left' as string]: left }} className="min-h-[100dvh]">
-          {page}
+          {renderPage()}
         </main>
         {shortcutsOpen && <Shortcuts onClose={() => setShortcutsOpen(false)} />}
         {importing.length > 0 && (
@@ -362,112 +363,6 @@ function App() {
         )}
       </PreviewsProvider>
     </HomeContext.Provider>
-  )
-}
-
-/** Saves a drawing's vector scene and, if possible, a PNG preview of it. */
-async function saveDrawing(
-  home: Home,
-  saveNote: (note: Note) => Promise<Note>,
-  note: Note,
-  png: string,
-  scene: string,
-) {
-  await home.writeScene(note.id, scene)
-  let drawingPath: string | undefined
-  try {
-    drawingPath = await home.saveImage(`${note.id}.png`, png)
-  } catch (e) {
-    console.warn('Could not save the drawing preview', e)
-  }
-  await saveNote({ ...note, ...(drawingPath ? { drawingPath } : {}) })
-}
-
-// sessionStorage throws in some private-browsing modes; treat that as "not set".
-function sessionFlag(key: string): boolean {
-  try {
-    return sessionStorage.getItem(key) === '1'
-  } catch {
-    return false
-  }
-}
-function setSessionFlag(key: string) {
-  try {
-    sessionStorage.setItem(key, '1')
-  } catch {
-    // Ignore: the cover just shows again next time.
-  }
-}
-
-function Splash() {
-  return (
-    <div className="grid min-h-[100dvh] place-items-center bg-ink">
-      <Wordmark size={44} className="breathe text-accent-light" />
-    </div>
-  )
-}
-
-function FolderError({ message, onChooseAnother }: { message: string; onChooseAnother: () => void }) {
-  return (
-    <div className="grid min-h-[100dvh] place-items-center bg-ink p-8 text-center">
-      <div>
-        <Icon.alert size={28} className="mx-auto mb-3 text-red-400" />
-        <p className="mb-1 font-serif text-xl text-paper">Couldn’t open your home folder</p>
-        <p className="mb-5 text-sm text-paper-dimmer">{message}</p>
-        <button className="btn-quiet" onClick={onChooseAnother}>
-          Choose another folder
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/** The right-hand pane when no note is open: an echo, and how to start. */
-function NothingOpen({
-  notes,
-  echoes,
-  onOpen,
-  onNew,
-}: {
-  notes: Note[]
-  echoes: boolean
-  onOpen: (n: Note) => void
-  onNew: () => void
-}) {
-  const [salt, setSalt] = useState(0)
-  const echo = echoes ? pickEcho(notes, salt) : null
-  return (
-    <div className="grid min-h-[100dvh] place-items-center px-10">
-      <div className="w-full max-w-md text-center">
-        {echo ? (
-          <div className="mb-8 text-left">
-            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-accent-light">
-              <Icon.sparkle size={12} /> An echo from {format(echo.created, 'd MMMM yyyy')}
-              <button
-                onClick={() => setSalt((s) => s + 1)}
-                title="Another echo"
-                className="ml-auto rounded p-1 text-paper-dimmer hover:bg-ink-surface hover:text-paper"
-              >
-                <Icon.shuffle size={13} />
-              </button>
-            </p>
-            <button
-              onClick={() => onOpen(echo)}
-              className="reading block w-full rounded-lg p-3 text-left text-[18px] italic leading-relaxed text-paper-dim hover:bg-ink-surface"
-            >
-              “{excerpt(echo.body, 260)}”
-            </button>
-          </div>
-        ) : null}
-        <p className="text-[13px] text-paper-dimmer">
-          Pick a note on the left, or{' '}
-          <button onClick={onNew} className="text-accent-light hover:underline">
-            write a new one
-          </button>{' '}
-          (Ctrl+N).
-        </p>
-      </div>
-    </div>
   )
 }
 
