@@ -116,7 +116,8 @@ export function About({ onClose, onOpenLicences }: { onClose: () => void; onOpen
         </Row>
       </Section>
 
-      {/* The GPL asks apps with a screen to show these: copyright, licence, no warranty, where the source is. */}
+      {/* GPLv3 section 5(d): an interactive UI shows the "Appropriate Legal Notices" (copyright, licence,
+          no warranty, where the source is). */}
       <p className="px-4 pt-2 text-center text-xs leading-relaxed text-paper-dimmer">
         © 2026 MPKoutsoukos. grail is free software: you can share and change it under the GNU General Public
         License, version 3. It comes with no warranty. The grail name and look are trademarks.

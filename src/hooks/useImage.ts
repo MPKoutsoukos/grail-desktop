@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import type { Home } from '@grail/core'
 
 export const HomeContext = createContext<Home | null>(null)
-export const useHomeCtx = () => useContext(HomeContext)
+const useHomeCtx = () => useContext(HomeContext)
 
 /** Loads a picture from the notes folder as a displayable src. */
 export function useImage(name: string | undefined): string | null {

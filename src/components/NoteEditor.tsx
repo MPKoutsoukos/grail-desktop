@@ -128,49 +128,54 @@ export function NoteEditor({
     }
   }
 
-  const edit = (fn: (s: number, e: number, sel: string) => { text: string; sel: [number, number] }) => {
-    const el = bodyRef.current
-    if (!el) return
-    const s = el.selectionStart
-    const e = el.selectionEnd
-    const { text, sel } = fn(s, e, body.slice(s, e))
-    setBody(body.slice(0, s) + text + body.slice(e))
-    pendingSel.current = sel
+  // Toolbar formatting. Each one replaces the selected text and says where the selection goes next.
+  type Replacement = { text: string; selection: [number, number] }
+  const replaceSelection = (replace: (start: number, end: number, selected: string) => Replacement) => {
+    const textarea = bodyRef.current
+    if (!textarea) return
+    const { selectionStart: start, selectionEnd: end } = textarea
+    const { text, selection } = replace(start, end, body.slice(start, end))
+    setBody(body.slice(0, start) + text + body.slice(end))
+    pendingSel.current = selection
   }
-  const surround = (a: string, b = a) =>
-    edit((s, e, sel) => ({ text: a + sel + b, sel: [s + a.length, e + a.length] }))
-  const prefix = (p: string) => {
-    const el = bodyRef.current
-    if (!el) return
-    const s = el.selectionStart
-    const ls = body.lastIndexOf('\n', s - 1) + 1
-    setBody(body.slice(0, ls) + p + body.slice(ls))
-    pendingSel.current = [s + p.length, s + p.length]
+  const surround = (open: string, close = open) =>
+    replaceSelection((start, end, selected) => ({
+      text: open + selected + close,
+      selection: [start + open.length, end + open.length],
+    }))
+  const prefixLine = (prefix: string) => {
+    const textarea = bodyRef.current
+    if (!textarea) return
+    const cursor = textarea.selectionStart
+    const lineStart = body.lastIndexOf('\n', cursor - 1) + 1
+    setBody(body.slice(0, lineStart) + prefix + body.slice(lineStart))
+    pendingSel.current = [cursor + prefix.length, cursor + prefix.length]
   }
+  // [text](url) with "url" selected, ready to paste over.
   const link = () =>
-    edit((s, _e, sel) => {
-      const t = sel || 'text'
-      return { text: `[${t}](url)`, sel: [s + t.length + 3, s + t.length + 6] }
+    replaceSelection((start, _end, selected) => {
+      const label = selected || 'text'
+      return { text: `[${label}](url)`, selection: [start + label.length + 3, start + label.length + 6] }
     })
 
   const attach = async () => {
-    const [img] = await pickImages(false)
-    if (img) await onAttach({ ...note, title, body }, img.src)
+    const [image] = await pickImages(false)
+    if (image) await onAttach({ ...note, title, body }, image.src)
   }
 
   const words = body.trim() ? body.trim().split(/\s+/).length : 0
-  const apply = (t: string) => {
-    switch (t) {
+  const apply = (format: string) => {
+    switch (format) {
       case 'Bold':
         return surround('**')
       case 'Italic':
         return surround('*')
       case 'Heading':
-        return prefix('## ')
+        return prefixLine('## ')
       case 'List':
-        return prefix('- ')
+        return prefixLine('- ')
       case 'Quote':
-        return prefix('> ')
+        return prefixLine('> ')
       case 'Code':
         return surround('`')
       case 'Link':
@@ -200,7 +205,7 @@ export function NoteEditor({
         <button onClick={remove} aria-label="Delete" className="icon-btn hover:text-red-400">
           <Icon.trash />
         </button>
-        {/* It saves as you type; Save says so out loud and closes (leaving saves the last keystrokes). */}
+        {/* The note already saves as you type; this button saves anything pending and closes it. */}
         <button
           onClick={close}
           title="Save and close (Ctrl+Enter)"
@@ -254,8 +259,8 @@ export function NoteEditor({
           onChange={(e) => setBody(e.target.value)}
           onKeyDown={(e) => {
             if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return
-            const k = e.key.toLowerCase()
-            const tool = k === 'b' ? 'Bold' : k === 'i' ? 'Italic' : k === 'k' ? 'Link' : null
+            const key = e.key.toLowerCase()
+            const tool = key === 'b' ? 'Bold' : key === 'i' ? 'Italic' : key === 'k' ? 'Link' : null
             if (tool) {
               e.preventDefault()
               apply(tool)

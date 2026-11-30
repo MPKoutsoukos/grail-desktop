@@ -13,25 +13,27 @@ import { Icon, NoteTypeIcon } from '../ui/icons'
 import { useImage } from '../hooks/useImage'
 import { contextMenu } from '../native/menu'
 
-// The middle pane: every note, newest first, grouped by when it was last touched. Clicking a note opens it beside
-// the list; the list stays put. Search takes words and #tag queries (#a #b, #a OR #b, -#c).
+// The middle pane: every note, newest first, grouped by when it was last changed. Clicking a note opens
+// it beside the list. Search takes words and #tag queries (#a #b, #a OR #b, -#c).
 
-function bucket(ts: number): string {
-  const d = new Date(ts)
+/** Section title for a date: Today, Yesterday, This week, This month, or the month. */
+function dateGroup(time: number): string {
+  const date = new Date(time)
   const now = new Date()
-  if (isSameDay(d, now)) return 'Today'
-  const days = differenceInCalendarDays(now, d)
+  if (isSameDay(date, now)) return 'Today'
+  const days = differenceInCalendarDays(now, date)
   if (days === 1) return 'Yesterday'
   if (days < 7) return 'This week'
-  if (isSameMonth(d, now)) return 'This month'
-  return format(d, isSameYear(d, now) ? 'MMMM' : 'MMMM yyyy')
+  if (isSameMonth(date, now)) return 'This month'
+  return format(date, isSameYear(date, now) ? 'MMMM' : 'MMMM yyyy')
 }
 
-const when = (ts: number) => {
-  const d = new Date(ts)
-  return isSameDay(d, new Date())
-    ? format(d, 'HH:mm')
-    : format(d, isSameYear(d, new Date()) ? 'd MMM' : 'd MMM yyyy')
+/** The time for today's notes, otherwise the date. */
+const shortDate = (time: number) => {
+  const date = new Date(time)
+  const now = new Date()
+  if (isSameDay(date, now)) return format(date, 'HH:mm')
+  return format(date, isSameYear(date, now) ? 'd MMM' : 'd MMM yyyy')
 }
 
 function Thumb({ note }: { note: Note }) {
@@ -68,14 +70,14 @@ export function NotesPane({
     [notes, search],
   )
   const groups = useMemo(() => {
-    const out: { label: string; notes: Note[] }[] = []
-    for (const n of filtered) {
-      const label = bucket(n.updated)
-      const last = out[out.length - 1]
-      if (last?.label === label) last.notes.push(n)
-      else out.push({ label, notes: [n] })
+    const result: { label: string; notes: Note[] }[] = []
+    for (const note of filtered) {
+      const label = dateGroup(note.updated)
+      const last = result[result.length - 1]
+      if (last?.label === label) last.notes.push(note)
+      else result.push({ label, notes: [note] })
     }
-    return out
+    return result
   }, [filtered])
 
   // ↑/↓ move through the list while it has focus; Enter opens.
@@ -83,18 +85,19 @@ export function NotesPane({
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
-    const i = filtered.findIndex((n) => n.id === selectedId)
-    const next = filtered[Math.max(0, Math.min(filtered.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]
+    const index = filtered.findIndex((note) => note.id === selectedId)
+    const step = e.key === 'ArrowDown' ? 1 : -1
+    const next = filtered[Math.max(0, Math.min(filtered.length - 1, index + step))]
     if (!next) return
     onOpen(next)
     listRef.current?.querySelector(`[data-id="${next.id}"]`)?.scrollIntoView({ block: 'nearest' })
   }
 
-  const menuFor = (n: Note) =>
+  const menuFor = (note: Note) =>
     void contextMenu([
-      { label: 'Open', action: () => onOpen(n) },
+      { label: 'Open', action: () => onOpen(note) },
       'separator',
-      { label: isDeleted(n) ? 'Delete for good…' : 'Delete', action: () => onDelete(n.id) },
+      { label: isDeleted(note) ? 'Delete for good…' : 'Delete', action: () => onDelete(note.id) },
     ])
 
   return (
@@ -191,7 +194,7 @@ export function NotesPane({
                           className="shrink-0 text-[11px] text-paper-dimmer"
                           title={formatDistanceToNowStrict(n.updated, { addSuffix: true })}
                         >
-                          {when(n.updated)}
+                          {shortDate(n.updated)}
                         </span>
                       </span>
                       {sub && (

@@ -16,7 +16,7 @@ function NoteImage({ src, alt }: { src: string; alt: string }) {
 }
 
 // Rendered in the reading font (var(--font-read)), which the parent sets.
-// Hashtags stay visible but quiet, so prose reads as prose.
+// #tags are shown as small, dimmed monospace labels so they don't break up the text.
 const components: Components = {
   h1: ({ children }) => (
     <h1 className="mb-3 mt-8 text-[1.6em] font-medium leading-tight text-paper">{children}</h1>
@@ -79,7 +79,7 @@ const components: Components = {
   ),
 }
 
-// Wrap bare #tags so they render as quiet mono labels.
+// Wrap bare #tags so they render as tag labels.
 // Code fences (odd-numbered parts after splitting on ```) are left untouched.
 function tagify(md: string): string {
   return md
