@@ -1,8 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { Icon } from './icons'
 
-// ------------------------------------------------------------------ header ---
-
 export function TopBar({
   title,
   onBack,
@@ -36,8 +34,6 @@ export function TopBar({
     </header>
   )
 }
-
-// ------------------------------------------------------------------- sheet ---
 
 export function Sheet({
   open,
@@ -108,8 +104,6 @@ export function SheetItem({
     </button>
   )
 }
-
-// --------------------------------------------------------------- controls ---
 
 export function Toggle({
   on,
