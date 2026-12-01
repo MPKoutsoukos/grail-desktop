@@ -5,6 +5,7 @@ import { Fragment as KeyedFragment, type ReactNode } from 'react'
 import { format } from 'date-fns'
 import type { Note, ReadLayout } from '../../types'
 import { Icon } from '../../ui/icons'
+import { marginDate } from '../../dates'
 
 type RenderFragment = (note: Note, options?: { card?: boolean }) => ReactNode
 
@@ -84,10 +85,6 @@ function Codex({ notes, renderFragment }: { notes: Note[]; renderFragment: Rende
     </div>
   )
 }
-
-/** "3 Nov", with the year for dates older than about ten months. */
-const marginDate = (time: number) =>
-  format(time, time < Date.now() - 300 * 86_400_000 ? 'd MMM yyyy' : 'd MMM')
 
 /**
  * The default: fragments one after another like continuous text, with a small date when the day

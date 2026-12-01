@@ -23,7 +23,27 @@ env:
   APP_ENV: ${{ github.ref_name == 'main' && 'prod' || github.ref_name }}
 
 jobs:
+  # Unit tests for the desktop app and the shared core (in the grail submodule). The builds wait for them.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: npm test
+
   build:
+    needs: test
     strategy:
       fail-fast: false
       matrix:
@@ -66,6 +86,7 @@ jobs:
         shell: bash
         run: |
           npx tsc -p tsconfig.app.json --noEmit
+          npx tsc -p tsconfig.test.json --noEmit
           npx eslint src
 
       - name: Version and environment

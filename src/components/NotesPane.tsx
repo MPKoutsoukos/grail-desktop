@@ -1,13 +1,7 @@
 import { useMemo, useRef } from 'react'
-import {
-  differenceInCalendarDays,
-  format,
-  formatDistanceToNowStrict,
-  isSameDay,
-  isSameMonth,
-  isSameYear,
-} from 'date-fns'
+import { formatDistanceToNowStrict } from 'date-fns'
 import type { Note } from '../types'
+import { dateGroup, shortDate } from '../dates'
 import { tagPageName, excerpt, isDeleted, matchesQuery, noteKind } from '@grail/core'
 import { Icon, NoteTypeIcon } from '../ui/icons'
 import { useImage } from '../hooks/useImage'
@@ -15,26 +9,6 @@ import { contextMenu } from '../native/menu'
 
 // The middle pane: every note, newest first, grouped by when it was last changed. Clicking a note opens
 // it beside the list. Search takes words and #tag queries (#a #b, #a OR #b, -#c).
-
-/** Section title for a date: Today, Yesterday, This week, This month, or the month. */
-function dateGroup(time: number): string {
-  const date = new Date(time)
-  const now = new Date()
-  if (isSameDay(date, now)) return 'Today'
-  const days = differenceInCalendarDays(now, date)
-  if (days === 1) return 'Yesterday'
-  if (days < 7) return 'This week'
-  if (isSameMonth(date, now)) return 'This month'
-  return format(date, isSameYear(date, now) ? 'MMMM' : 'MMMM yyyy')
-}
-
-/** The time for today's notes, otherwise the date. */
-const shortDate = (time: number) => {
-  const date = new Date(time)
-  const now = new Date()
-  if (isSameDay(date, now)) return format(date, 'HH:mm')
-  return format(date, isSameYear(date, now) ? 'd MMM' : 'd MMM yyyy')
-}
 
 function Thumb({ note }: { note: Note }) {
   const src = useImage(note.drawingPath ?? note.mediaPath)

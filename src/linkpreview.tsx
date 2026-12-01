@@ -8,15 +8,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import { IS_TAURI } from './home/folder'
 import { Icon } from './ui/icons'
+import { absoluteUrl, isYouTube, siteOf, summarizePage, urlsIn } from '@grail/core'
 
 export type Preview = { title: string; description: string; site: string; image: string | null; at: number }
-
-/** A bare web address in text (trailing punctuation stays out of it). */
-const URL_RE = /https?:\/\/[^\s<>()[\]"'`]+[^\s<>()[\]"'`.,;:!?]/g
-const urlsIn = (text: string) => [...new Set([...text.matchAll(URL_RE)].map((m) => m[0]))]
-const siteOf = (url: string) =>
-  (/^https?:\/\/([^/?#:]+)/i.exec(url)?.[1] ?? url).replace(/^www\./i, '').toLowerCase()
-const originOf = (url: string) => /^(https?:\/\/[^/?#]+)/i.exec(url)?.[1] ?? ''
 
 // The "Always" setting, passed down from the app's settings.
 
@@ -72,13 +66,6 @@ const fetchWithTimeout = (url: string, init: RequestInit = {}) => {
   )
 }
 
-function absoluteUrl(pageUrl: string, url: string) {
-  if (url.startsWith('//')) return `https:${url}`
-  if (url.startsWith('/')) return originOf(pageUrl) + url
-  if (/^https?:/i.test(url)) return url
-  return `${originOf(pageUrl)}/${url}`
-}
-
 /** Downloads a preview image as a data URL (null if it fails, isn't an image, or is too big). */
 async function imageDataUrl(pageUrl: string, src: string | null | undefined): Promise<string | null> {
   if (!src) return null
@@ -99,18 +86,8 @@ async function imageDataUrl(pageUrl: string, src: string | null | undefined): Pr
   }
 }
 
-function metaContent(doc: Document, ...names: string[]): string {
-  for (const name of names) {
-    const tag = doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`)
-    const content = tag?.getAttribute('content')?.trim()
-    if (content) return content
-  }
-  return ''
-}
-
 async function fetchPreview(url: string): Promise<Preview> {
-  const site = siteOf(url)
-  if (/(^|\.)(youtube\.com|youtu\.be)$/.test(site)) {
+  if (isYouTube(url)) {
     const response = await fetchWithTimeout(
       `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`,
     )
@@ -129,15 +106,21 @@ async function fetchPreview(url: string): Promise<Preview> {
     headers: { Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en' },
   })
   if (!response.ok) throw new Error(`The page answered ${response.status}`)
-  if ((response.headers.get('content-type') ?? '').startsWith('image/'))
-    return { title: '', description: '', site, image: await imageDataUrl(url, url), at: Date.now() }
-  // Parsed as an inert document: nothing in it runs, loads or touches the app.
-  const doc = new DOMParser().parseFromString((await response.text()).slice(0, 500_000), 'text/html')
+  if ((response.headers.get('content-type') ?? '').startsWith('image/')) {
+    return {
+      title: '',
+      description: '',
+      site: siteOf(url),
+      image: await imageDataUrl(url, url),
+      at: Date.now(),
+    }
+  }
+  const page = summarizePage(url, (await response.text()).slice(0, 500_000))
   return {
-    title: metaContent(doc, 'og:title', 'twitter:title') || doc.title.trim(),
-    description: metaContent(doc, 'og:description', 'twitter:description', 'description'),
-    site: metaContent(doc, 'og:site_name') || site,
-    image: await imageDataUrl(url, metaContent(doc, 'og:image', 'og:image:url', 'twitter:image')),
+    title: page.title,
+    description: page.description,
+    site: page.site,
+    image: await imageDataUrl(url, page.imageUrl),
     at: Date.now(),
   }
 }
