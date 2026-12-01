@@ -1,7 +1,7 @@
 import { DEFAULT_THEME, type Theme } from '../theme/themes'
-import { DEFAULT_TEMPLATE, type ReviewTemplate } from '../review/templates'
+import { DEFAULT_READ_LAYOUT, type ReadLayout } from '../readLayouts'
 export type { Theme } from '../theme/themes'
-export type { ReviewTemplate } from '../review/templates'
+export type { ReadLayout } from '../readLayouts'
 
 // The note model is shared with the Android app (@grail/core).
 export type { Note, NoteType } from '@grail/core'
@@ -31,7 +31,7 @@ export type ReadingFont = 'serif' | 'sans' | 'mono'
 export interface Settings {
   theme: Theme
   cover: Cover
-  reviewTemplate: ReviewTemplate
+  reviewTemplate: ReadLayout
   readingFont: ReadingFont
   /** Resurface an older fragment at the top of Browse. */
   echoes: boolean
@@ -42,7 +42,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   cover: DEFAULT_COVER,
-  reviewTemplate: DEFAULT_TEMPLATE,
+  reviewTemplate: DEFAULT_READ_LAYOUT,
   readingFont: 'serif',
   echoes: true,
   linkPreviews: false,

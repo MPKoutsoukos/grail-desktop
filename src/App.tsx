@@ -2,19 +2,19 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLatest } from './hooks/useLatest'
 import { useHome } from './hooks/useHome'
 import { useKeyboard } from './hooks/useKeyboard'
-import { useReview } from './hooks/useReview'
+import { useReadOrder } from './hooks/useReadOrder'
 import { useSettings } from './hooks/useSettings'
 import { useViews } from './hooks/useViews'
 import { HomeContext } from './hooks/useImage'
 import { pickImages, type ScreenshotRef } from './native/pick'
-import { categoryPool, isDeleted, looseTitle, noteKind } from '@grail/core'
+import { taggedNotes, isDeleted, looseTitle, noteKind } from '@grail/core'
 import { applyTheme } from './theme/themes'
 import { clearConfirm, currentFolder, folderLabel, folderNeeded, pendingConfirm } from './home/folder'
 import { NotesPane } from './components/NotesPane'
 import { Sidebar, type Section as Tab } from './components/Sidebar'
-import { CategoriesView } from './components/CategoriesView'
+import { TagsView } from './components/TagsView'
 import { NoteEditor } from './components/NoteEditor'
-import { ReviewView } from './components/ReviewView'
+import { ReadView } from './components/ReadView'
 import { ImportSheet } from './components/ImportSheet'
 import { Settings } from './components/Settings'
 import { Shortcuts } from './components/Shortcuts'
@@ -40,7 +40,7 @@ const OVERLAY_PARENT: Record<Exclude<Overlay, null>, Overlay> = {
 
 function App() {
   const { home, notes, loading, error, saveNote, createNote, deleteNote, setFolder } = useHome()
-  const review = useReview(home)
+  const readOrder = useReadOrder(home)
   const { settings, ready: settingsReady, update } = useSettings(home)
   const { views, addView, removeView } = useViews(home)
 
@@ -172,9 +172,9 @@ function App() {
     )
   }
 
-  const timeline = notes.filter((n) => noteKind(n) === 'timeline' && !isDeleted(n))
+  const dated = notes.filter((n) => noteKind(n) === 'dated' && !isDeleted(n))
   const loose = notes.filter((n) => noteKind(n) === 'loose' && !isDeleted(n))
-  const mainRead = review.view('', timeline)
+  const mainRead = readOrder.view('', dated)
   const open = (n: Note) => setOpenId(n.id)
 
   const makeLoose = async (id: string) => {
@@ -266,12 +266,12 @@ function App() {
       )
     }
     if (readTag) {
-      const tagRead = review.view(readTag, categoryPool(notes, readTag))
+      const tagRead = readOrder.view(readTag, taggedNotes(notes, readTag))
       return (
-        <ReviewView
+        <ReadView
           title={`#${readTag}`}
           template={settings.reviewTemplate}
-          compiled={tagRead.compiled}
+          notes={tagRead.notes}
           removedNotes={tagRead.removedNotes}
           onEdit={setOpenId}
           onMove={tagRead.move}
@@ -283,11 +283,11 @@ function App() {
         />
       )
     }
-    if (tab === 'review') {
+    if (tab === 'read') {
       return (
-        <ReviewView
+        <ReadView
           template={settings.reviewTemplate}
-          compiled={mainRead.compiled}
+          notes={mainRead.notes}
           loose={loose}
           removedNotes={mainRead.removedNotes}
           onEdit={setOpenId}
@@ -300,15 +300,15 @@ function App() {
         />
       )
     }
-    if (tab === 'categories') {
+    if (tab === 'tags') {
       return (
-        <CategoriesView
+        <TagsView
           notes={notes}
           views={views}
           onOpen={open}
           onSaveView={addView}
           onDeleteView={removeView}
-          onReview={setReadTag}
+          onRead={setReadTag}
           header={null}
         />
       )

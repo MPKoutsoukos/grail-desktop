@@ -1,13 +1,13 @@
 import type { Cover, ReadingFont, Settings as S, Theme } from '../types'
 import { PRESETS, exportTheme, importThemeFile } from '../theme/themes'
-import { REVIEW_TEMPLATES, type ReviewTemplate } from '../review/templates'
+import { READ_LAYOUTS, type ReadLayout } from '../readLayouts'
 import { pickImages } from '../native/pick'
 import { useEffect, useState } from 'react'
 import { IS_TAURI, currentFolder, folderLabel, folderPath } from '../home/folder'
 import { Row, Section, Toggle, TopBar } from '../ui/primitives'
 import { Icon } from '../ui/icons'
 
-const TEMPLATE_ICON: Record<ReviewTemplate, React.ReactNode> = {
+const TEMPLATE_ICON: Record<ReadLayout, React.ReactNode> = {
   manuscript: <Icon.tplManuscript />,
   timeline: <Icon.tplTimeline />,
   codex: <Icon.tplCodex />,
@@ -148,7 +148,7 @@ export function Settings({
           </div>
           <p className="mb-2 mt-4 px-1 text-xs text-paper-dimmer">How Read lays out your fragments</p>
           <div className="grid grid-cols-2 gap-2">
-            {REVIEW_TEMPLATES.map((t) => {
+            {READ_LAYOUTS.map((t) => {
               const on = settings.reviewTemplate === t.id
               return (
                 <button
