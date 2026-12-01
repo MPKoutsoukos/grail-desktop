@@ -4,7 +4,6 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { defaultFolder, folderPath, type HomeFolder } from '../home/folder'
-import { Icon } from '../ui/icons'
 
 const sameFolder = (a: HomeFolder, b: HomeFolder) => a.kind === b.kind && a.value === b.value
 
@@ -79,7 +78,7 @@ export function FolderPicker({
   return (
     <div className="grid min-h-[100dvh] place-items-center bg-ink px-6 text-paper view-enter">
       <div className="w-full max-w-md">
-        <h1 className="mb-2 font-serif text-4xl">
+        <h1 className="eyebrow mb-2 text-base">
           {initial ? 'Where should your notes live?' : 'Home folder'}
         </h1>
         <p className="mb-7 text-sm leading-relaxed text-paper-dim">
@@ -94,7 +93,6 @@ export function FolderPicker({
         <div className="space-y-2.5">
           {defaultChoice && (
             <FolderOption
-              icon={<Icon.check size={18} className="text-accent-light" />}
               title={initial ? 'Use the default folder' : 'The default folder'}
               highlighted={initial}
               disabled={busy}
@@ -104,12 +102,7 @@ export function FolderPicker({
               <br />A “grail” folder in your Documents, created if it isn’t there yet.
             </FolderOption>
           )}
-          <FolderOption
-            icon={<Icon.folder size={18} className="text-paper-dim" />}
-            title="Choose a folder"
-            disabled={busy}
-            onClick={() => void pick()}
-          >
+          <FolderOption title="Choose a folder" disabled={busy} onClick={() => void pick()}>
             A new folder, or one that already has your notes: grail’s from another computer or the phone, or
             markdown from another app. A folder inside OneDrive, Dropbox or Google Drive for desktop is kept
             in sync by that app.
@@ -120,22 +113,21 @@ export function FolderPicker({
             </button>
           )}
         </div>
-        {busy && <Icon.spinner className="mx-auto mt-5 animate-spin text-accent-light" />}
-        {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+        {busy && <p className="mt-5 text-sm text-paper-dimmer">working…</p>}
+        {error && <p className="mt-4 text-sm text-warn">{error}</p>}
       </div>
     </div>
   )
 }
 
+/** A choice in a 1px box; the suggested one has a green border. */
 function FolderOption({
-  icon,
   title,
   highlighted,
   disabled,
   onClick,
   children,
 }: {
-  icon: ReactNode
   title: string
   highlighted?: boolean
   disabled: boolean
@@ -146,13 +138,13 @@ function FolderOption({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`w-full rounded-2xl border-2 bg-ink-surface p-4 text-left transition-colors hover:bg-ink-surface2/70 ${highlighted ? 'border-accent-light/50' : 'border-transparent'}`}
+      className={`w-full border p-4 text-left transition-colors hover:bg-ink-surface ${highlighted ? 'border-accent' : 'border-ink-surface2'}`}
     >
-      <span className="flex items-center gap-2.5 text-[15px] font-medium text-paper">
-        {icon}
+      <span className="block text-sm font-bold text-paper">
+        <span className="text-accent">&gt; </span>
         {title}
       </span>
-      <span className="mt-1.5 block text-[13px] leading-relaxed text-paper-dim">{children}</span>
+      <span className="mt-1 block pl-[2ch] text-xs leading-relaxed text-paper-dim">{children}</span>
     </button>
   )
 }
@@ -171,7 +163,7 @@ function CopyNotesPrompt({
   return (
     <div className="grid min-h-[100dvh] place-items-center bg-ink px-6 text-paper view-enter">
       <div className="w-full max-w-md">
-        <h1 className="mb-3 font-serif text-3xl">Bring your notes along?</h1>
+        <h1 className="eyebrow mb-3 text-base">Bring your notes along?</h1>
         <p className="mb-2 text-sm leading-relaxed text-paper-dim">
           Copy your {noteCount} {noteCount === 1 ? 'note' : 'notes'} into{' '}
           <span className="break-all font-mono text-paper">{folder.value}</span>, or start there with what it
@@ -222,14 +214,12 @@ export function FolderChosen({
   return (
     <div className="grid min-h-[100dvh] place-items-center bg-ink px-6 text-paper view-enter">
       <div className="w-full max-w-md">
-        <h1 className="mb-6 font-serif text-4xl">Your notes are here</h1>
+        <h1 className="eyebrow mb-4 text-base">Your notes are here</h1>
         <div className="card mb-4 divide-y divide-ink-surface2/70 overflow-hidden">
           <div className="flex items-start gap-3 px-4 py-3.5">
-            <Icon.folder size={20} className="mt-0.5 shrink-0 text-accent-light" />
             <span className="break-all font-mono text-[13px] leading-relaxed text-paper">{path}</span>
           </div>
           <div className="flex items-start gap-3 px-4 py-3.5">
-            <Icon.read size={20} className="mt-0.5 shrink-0 text-paper-dim" />
             <span className="text-sm leading-relaxed text-paper-dim">
               {notes === 0
                 ? 'Empty so far: your new notes go here.'

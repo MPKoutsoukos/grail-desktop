@@ -7,7 +7,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http'
 import { IS_TAURI } from './home/folder'
-import { Icon } from './ui/icons'
 import { absoluteUrl, isYouTube, siteOf, summarizePage, urlsIn } from '@grail/core'
 
 export type Preview = { title: string; description: string; site: string; image: string | null; at: number }
@@ -183,10 +182,8 @@ function LinkCard({ url }: { url: string }) {
       >
         {preview.image && <img src={preview.image} alt="" className="aspect-[1.91] w-full object-cover" />}
         <div className="space-y-1 p-3">
-          <p className="eyebrow">{preview.site}</p>
-          {preview.title && (
-            <p className="line-clamp-2 font-serif text-[17px] leading-snug text-paper">{preview.title}</p>
-          )}
+          <p className="text-xs text-paper-dimmer">{preview.site}</p>
+          {preview.title && <p className="line-clamp-2 font-bold leading-snug text-link">{preview.title}</p>}
           {preview.description && (
             <p className="line-clamp-2 text-sm text-paper-dim">{preview.description}</p>
           )}
@@ -197,21 +194,19 @@ function LinkCard({ url }: { url: string }) {
   return (
     <div className="card p-3">
       <div className="flex items-center gap-3">
-        <Icon.link size={18} className="shrink-0 text-paper-dimmer" />
         <a href={url} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
           <span className="block text-sm text-paper">{site}</span>
-          <span className={`block truncate text-xs ${error ? 'text-red-400' : 'text-paper-dimmer'}`}>
+          <span className={`block truncate text-xs ${error ? 'text-warn' : 'text-paper-dimmer'}`}>
             {error ?? url}
           </span>
         </a>
         {!asking && (
           <button
-            className="btn-quiet h-9 min-h-0 shrink-0 px-3 text-sm"
+            className="shrink-0 text-sm text-accent hover:text-paper disabled:opacity-50"
             disabled={busy}
             onClick={() => (error ? void load() : setAsking(true))}
           >
-            {busy ? <Icon.spinner size={16} className="animate-spin" /> : <Icon.eye size={16} />}
-            {busy ? 'Fetching…' : error ? 'Try again' : 'Preview'}
+            [{busy ? 'fetching…' : error ? 'try again' : 'preview'}]
           </button>
         )}
       </div>

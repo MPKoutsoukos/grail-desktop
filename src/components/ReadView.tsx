@@ -3,8 +3,7 @@
 
 import { useState } from 'react'
 import type { Note, ReadLayout } from '../types'
-import { Empty, TopBar } from '../ui/primitives'
-import { Icon } from '../ui/icons'
+import { Empty, TextButton, TopBar } from '../ui/primitives'
 import { contextMenu, type MenuEntry } from '../native/menu'
 import { useReadKeyboard } from '../hooks/useReadKeyboard'
 import { useScrollProgress } from '../hooks/useScrollProgress'
@@ -32,7 +31,7 @@ interface Props {
 }
 
 export function ReadView(props: Props) {
-  const { notes, loose = [], removedNotes, title = 'Read', template, header, onExit } = props
+  const { notes, loose = [], removedNotes, title = 'read', template, header, onExit } = props
   const [sheetId, setSheetId] = useState<string | null>(null)
   const [contentsOpen, setContentsOpen] = useState(false)
   const [focusedId, setFocusedId] = useState<string | null>(null)
@@ -118,9 +117,9 @@ export function ReadView(props: Props) {
         onBack={onExit}
       >
         {(notes.length > 0 || loose.length > 0 || removedNotes.length > 0) && (
-          <button onClick={() => setContentsOpen(true)} aria-label="Contents" className="icon-btn">
-            <Icon.chapters />
-          </button>
+          <TextButton onClick={() => setContentsOpen(true)} title="Contents (C)">
+            contents
+          </TextButton>
         )}
         {header}
       </TopBar>
@@ -135,11 +134,11 @@ export function ReadView(props: Props) {
       />
 
       {notes.length === 0 ? (
-        <Empty icon={<Icon.read />} title="Nothing to read yet">
+        <Empty title="Nothing to read yet">
           Fragments that keep their date-and-time title show up here, one after another.
         </Empty>
       ) : (
-        <article className="reading pb-10 text-[19px]">
+        <article className="reading pb-10 text-[15px]">
           <ReadContent template={template} notes={notes} renderFragment={renderFragment} />
         </article>
       )}

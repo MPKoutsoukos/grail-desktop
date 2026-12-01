@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Row, Section, TopBar } from '../ui/primitives'
-import { Icon, Wordmark } from '../ui/icons'
+import { Wordmark } from '../ui/icons'
 import { BUILD, ENV, VERSION } from '../env'
 import { LICENCE_TEXTS, NOTICES } from '../licences'
 
@@ -88,32 +88,27 @@ export function About({ onClose, onOpenLicences }: { onClose: () => void; onOpen
 
       <Section title="Your privacy">
         <Row
-          icon={<Icon.key />}
           title="Only on your device"
           hint="Your notes, pictures and drawings are plain files in the folder you chose. grail has no account, no server, no ads and no analytics."
         />
         <Row
-          icon={<Icon.eye />}
           title="Online only for link previews"
           hint="The only time grail uses the internet is to show a link preview: when you ask, or for every link if you turn previews on in Settings. It fetches that page (for YouTube, YouTube’s description of the video) and keeps the preview on this computer. Nothing about your notes is sent."
         />
         <a href={PRIVACY_URL} target="_blank" rel="noreferrer" className="block">
-          <Row icon={<Icon.lock />} title="Privacy policy" hint={PRIVACY_URL} />
+          <Row title="Privacy policy" hint={PRIVACY_URL} />
         </a>
       </Section>
 
       <Section title="Contact">
         <a href={`mailto:${CONTACT}?subject=grail`} className="block">
-          <Row icon={<Icon.alert />} title="Write to us" hint={CONTACT} />
+          <Row title="Write to us" hint={CONTACT} />
         </a>
         <Row
-          icon={<Icon.library />}
           title="Licences"
           hint="The fonts, icons and libraries grail is built with"
           onClick={onOpenLicences}
-        >
-          <Icon.chevronRight size={18} className="text-paper-dimmer" />
-        </Row>
+        ></Row>
       </Section>
 
       {/* GPLv3 section 5(d): an interactive UI shows the "Appropriate Legal Notices" (copyright, licence,
@@ -163,15 +158,9 @@ export function Licences({ onClose }: { onClose: () => void }) {
             <Row key={n.name} title={n.name} hint={n.copyright || LICENCE_NAMES[id]} />
           ))}
           <Row
-            title={open === id ? 'Hide the licence text' : 'Read the licence text'}
+            title={open === id ? 'hide the licence text' : 'read the licence text'}
             onClick={() => setOpen(open === id ? null : id)}
-          >
-            {open === id ? (
-              <Icon.chevronUp size={18} className="text-paper-dimmer" />
-            ) : (
-              <Icon.chevronDown size={18} className="text-paper-dimmer" />
-            )}
-          </Row>
+          />
           {open === id && (
             <pre className="whitespace-pre-wrap p-4 font-mono text-xs leading-relaxed text-paper-dim">
               {LICENCE_TEXTS[id]}

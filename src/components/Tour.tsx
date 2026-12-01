@@ -74,35 +74,30 @@ export function Tour({
     <div className="grid min-h-[100dvh] place-items-center bg-ink px-6 py-8 text-paper">
       <div className="flex w-full max-w-md flex-col">
         <div className="mb-8 flex items-center justify-between">
-          <Wordmark size={30} className="text-accent-light" />
+          <Wordmark size={34} className="text-accent-light" />
+          <span className="text-xs text-paper-dimmer">
+            [{page + 1}/{TOUR.length}]
+          </span>
           <button onClick={onDone} className="tap text-sm text-paper-dimmer hover:text-paper">
-            {closeLabel}
+            [{closeLabel.toLowerCase()}]
           </button>
         </div>
         <div key={page} className="view-enter">
           <Art />
-          <h1 className="mb-2 mt-7 font-serif text-4xl">{title}</h1>
-          <p className="min-h-[78px] text-[16px] leading-relaxed text-paper-dim">{line}</p>
-        </div>
-        <div className="mt-6 flex justify-center gap-1.5">
-          {TOUR.map((_, i) => (
-            <span
-              key={i}
-              className={`h-1.5 rounded-full transition-all ${i === page ? 'w-5 bg-accent-light' : 'w-1.5 bg-ink-surface2'}`}
-            />
-          ))}
+          <h1 className="eyebrow mb-2 mt-6 text-base">{title}</h1>
+          <p className="min-h-[78px] text-sm leading-relaxed text-paper-dim">{line}</p>
         </div>
         <div className="mt-6 flex gap-2">
           {page > firstPage && (
             <button onClick={() => setPage(page - 1)} className="btn-quiet flex-1">
-              Back
+              back
             </button>
           )}
           <button
             onClick={() => (page === LAST_PAGE ? onDone() : setPage(page + 1))}
             className="btn-primary flex-[2]"
           >
-            {page === LAST_PAGE ? doneLabel : 'Next'}
+            {page === LAST_PAGE ? doneLabel.toLowerCase() : 'next'}
           </button>
         </div>
       </div>
@@ -110,7 +105,7 @@ export function Tour({
   )
 }
 
-const POINTS = ['One place for every idea', 'Catch it the moment it arrives', 'Read it back as one story']
+const POINTS = ['one place for every idea', 'catch it the moment it arrives', 'read it back as one story']
 
 /** The first screen on first run: what grail is, then the tour or straight to the folder choice. */
 function WelcomePage({ onTour, onSkip }: { onTour: () => void; onSkip: () => void }) {
@@ -122,31 +117,29 @@ function WelcomePage({ onTour, onSkip }: { onTour: () => void; onSkip: () => voi
         <div className={fadeIn(shown >= 1)}>
           <Wordmark size={64} className="text-accent-light" />
         </div>
-        <h1 className={`mt-5 font-serif text-5xl leading-tight ${fadeIn(shown >= 1)}`}>
-          Welcome to your grail diary.
-        </h1>
-        <p className={`mt-3 text-[16px] leading-relaxed text-paper-dim ${fadeIn(shown >= 2)}`}>
-          A notebook for catching every idea, and reading them back until the good ones add up.
+        <p className={`mt-4 text-sm text-paper ${fadeIn(shown >= 1)}`}>
+          <span className="text-accent">$ </span>grail --about
         </p>
-        <div className="mt-8 space-y-3">
+        <p className={`mt-1 text-sm leading-relaxed text-paper ${fadeIn(shown >= 2)}`}>
+          a notebook for catching every idea, and reading them back until the good ones add up.
+        </p>
+        <ul className="mt-6 space-y-1 text-sm">
           {POINTS.map((point, i) => (
-            <div key={point} className={`flex items-center gap-3 ${fadeIn(shown >= i + 3)}`}>
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent/20 font-mono text-xs text-accent-light">
-                {i + 1}
-              </span>
-              <span className="text-[15px] font-medium text-paper">{point}</span>
-            </div>
+            <li key={point} className={`text-paper ${fadeIn(shown >= i + 3)}`}>
+              <span className="text-paper-dimmer">- </span>
+              {point}
+            </li>
           ))}
-        </div>
+        </ul>
         <div className={`mt-10 space-y-2 ${fadeIn(shown >= POINTS.length + 2)}`}>
           <button onClick={onTour} className="btn-primary w-full" autoFocus>
-            Show me around
+            show me around
           </button>
           <button onClick={onSkip} className="btn-quiet w-full">
-            Skip the tour
+            skip the tour
           </button>
-          <p className="pt-2 text-center text-xs text-paper-dimmer">
-            Free and open source. No account, no ads, no tracking.
+          <p className="pt-2 text-xs text-paper-dimmer">
+            free and open source. no account, no ads, no tracking.
           </p>
         </div>
       </div>

@@ -3,7 +3,6 @@ import { formatDistanceToNowStrict } from 'date-fns'
 import type { Note } from '../types'
 import { dateGroup, shortDate } from '../dates'
 import { tagPageName, excerpt, isDeleted, matchesQuery, noteKind } from '@grail/core'
-import { Icon, NoteTypeIcon } from '../ui/icons'
 import { useImage } from '../hooks/useImage'
 import { contextMenu } from '../native/menu'
 
@@ -14,11 +13,7 @@ function Thumb({ note }: { note: Note }) {
   const src = useImage(note.drawingPath ?? note.mediaPath)
   if (!src) return null
   return (
-    <img
-      src={src}
-      alt=""
-      className="h-10 w-10 shrink-0 rounded-md border border-ink-surface2 bg-ink object-cover"
-    />
+    <img src={src} alt="" className="h-10 w-10 shrink-0 border border-ink-surface2 bg-ink object-cover" />
   )
 }
 
@@ -78,10 +73,9 @@ export function NotesPane({
     <div className="flex h-full flex-col">
       <div className="p-3 pb-2">
         <label className="relative block">
-          <Icon.search
-            size={15}
-            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-paper-dimmer"
-          />
+          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[13px] font-bold text-accent">
+            /
+          </span>
           <input
             type="search"
             data-search
@@ -97,8 +91,8 @@ export function NotesPane({
                 listRef.current?.focus()
               }
             }}
-            placeholder="Search  (Ctrl+F)"
-            className="w-full rounded-md border border-ink-surface2 bg-ink py-1.5 pl-8 pr-2 text-[13px] text-paper outline-none placeholder:text-paper-dimmer focus:border-accent-light/60 [&::-webkit-search-cancel-button]:hidden"
+            placeholder="search (Ctrl+F)"
+            className="w-full border border-ink-surface2 bg-ink py-1.5 pl-7 pr-2 text-[13px] text-paper outline-none placeholder:text-paper-dimmer focus:border-accent [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
         <p className="mt-2 px-0.5 text-[11px] text-paper-dimmer">
@@ -116,25 +110,23 @@ export function NotesPane({
         aria-label="Notes"
       >
         {filtered.length === 0 ? (
-          <div className="px-3 py-10 text-center text-[13px] text-paper-dimmer">
+          <div className="px-2 py-10 text-[13px] text-paper-dimmer">
             {notes.length === 0 ? (
               <>
-                No notes yet.{' '}
-                <button onClick={onNew} className="text-accent-light hover:underline">
-                  Write the first one
+                # no notes yet.{' '}
+                <button onClick={onNew} className="text-link underline">
+                  write the first one
                 </button>{' '}
-                (Ctrl+N).
+                (Ctrl+N)
               </>
             ) : (
-              'Nothing matches. Try fewer words, or a #tag.'
+              '# nothing matches. Try fewer words, or a #tag.'
             )}
           </div>
         ) : (
           groups.map((g) => (
             <section key={g.label} className="mb-2">
-              <h2 className="sticky top-0 z-[1] bg-ink-surface/95 px-2 py-1 text-[11px] font-semibold text-paper-dimmer backdrop-blur">
-                {g.label}
-              </h2>
+              <h2 className="eyebrow sticky top-0 z-[1] bg-ink px-2 py-1 text-[13px]">{g.label}</h2>
               {g.notes.map((n) => {
                 const kind = noteKind(n)
                 const tagPage = tagPageName(n)
@@ -152,16 +144,13 @@ export function NotesPane({
                       e.preventDefault()
                       menuFor(n)
                     }}
-                    className={`flex w-full gap-2.5 rounded-md px-2 py-2 text-left transition-colors ${on ? 'bg-accent/20' : 'hover:bg-ink-surface2/60'}`}
+                    className={`flex w-full gap-2.5 border-b border-dashed border-ink-surface2 px-2 py-2 text-left transition-colors ${on ? 'bg-ink-surface2' : 'hover:bg-ink-surface'}`}
                   >
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline gap-2">
-                        {tagPage ? (
-                          <Icon.hash size={12} className="shrink-0 text-accent-light" />
-                        ) : n.type !== 'text' ? (
-                          <NoteTypeIcon type={n.type} size={12} className="shrink-0 text-paper-dimmer" />
-                        ) : null}
-                        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-paper">
+                        {tagPage ? <span className="shrink-0 text-accent-light">#</span> : null}
+                        <span className="min-w-0 flex-1 truncate text-[13.5px] text-paper">
+                          {on && <span className="text-accent">&gt; </span>}
                           {heading}
                         </span>
                         <span
@@ -175,7 +164,7 @@ export function NotesPane({
                         <span className="mt-0.5 block truncate text-[12px] text-paper-dimmer">{sub}</span>
                       )}
                       {n.tags.length > 0 && (
-                        <span className="mt-0.5 block truncate text-[11px] text-accent-light/80">
+                        <span className="mt-0.5 block truncate text-[11px] text-accent-light">
                           {n.tags
                             .slice(0, 4)
                             .map((t) => `#${t}`)
