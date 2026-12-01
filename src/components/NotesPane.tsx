@@ -8,7 +8,7 @@ import {
   isSameYear,
 } from 'date-fns'
 import type { Note } from '../types'
-import { categoryName, excerpt, isDeleted, matchesQuery, noteKind } from '@grail/core'
+import { tagPageName, excerpt, isDeleted, matchesQuery, noteKind } from '@grail/core'
 import { Icon, NoteTypeIcon } from '../ui/icons'
 import { useImage } from '../hooks/useImage'
 import { contextMenu } from '../native/menu'
@@ -163,9 +163,9 @@ export function NotesPane({
               </h2>
               {g.notes.map((n) => {
                 const kind = noteKind(n)
-                const cat = categoryName(n)
-                const heading = kind === 'timeline' ? excerpt(n.body, 90) || n.title : n.title || 'Untitled'
-                const sub = kind === 'timeline' ? '' : excerpt(n.body, 90)
+                const tagPage = tagPageName(n)
+                const heading = kind === 'dated' ? excerpt(n.body, 90) || n.title : n.title || 'Untitled'
+                const sub = kind === 'dated' ? '' : excerpt(n.body, 90)
                 const on = n.id === selectedId
                 return (
                   <button
@@ -182,7 +182,7 @@ export function NotesPane({
                   >
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline gap-2">
-                        {cat ? (
+                        {tagPage ? (
                           <Icon.hash size={12} className="shrink-0 text-accent-light" />
                         ) : n.type !== 'text' ? (
                           <NoteTypeIcon type={n.type} size={12} className="shrink-0 text-paper-dimmer" />

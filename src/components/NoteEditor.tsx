@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Note } from '../types'
-import { categoryName, isDeleted, noteKind } from '@grail/core'
+import { tagPageName, isDeleted, noteKind } from '@grail/core'
 import { useImage } from '../hooks/useImage'
 import { pickImages } from '../native/pick'
 import { useLatest } from '../hooks/useLatest'
@@ -11,9 +11,9 @@ import { Icon } from '../ui/icons'
 function KindBadge({ note }: { note: Note }) {
   const kind = noteKind(note)
   const [I, text] =
-    kind === 'category'
-      ? [Icon.hash, `Page for #${categoryName(note)}`]
-      : kind === 'timeline'
+    kind === 'tagPage'
+      ? [Icon.hash, `Page for #${tagPageName(note)}`]
+      : kind === 'dated'
         ? [Icon.read, 'Gathered into Read']
         : [Icon.pen, 'Loose note · kept out of Read']
   return (

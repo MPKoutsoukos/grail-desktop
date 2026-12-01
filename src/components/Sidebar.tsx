@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { collectCategories } from '@grail/core'
+import { collectTags } from '@grail/core'
 import type { Note, NoteType } from '../types'
 import type { SavedView } from '../types'
 import { Icon, NoteTypeIcon, Wordmark } from '../ui/icons'
 import { ENV } from '../env'
 import { contextMenu } from '../native/menu'
 
-export type Section = 'browse' | 'review' | 'categories'
+export type Section = 'browse' | 'read' | 'tags'
 
 const NAV: { key: Section; label: string; icon: typeof Icon.library; keys: string }[] = [
   { key: 'browse', label: 'Notes', icon: Icon.library, keys: 'Ctrl+1' },
-  { key: 'review', label: 'Read', icon: Icon.read, keys: 'Ctrl+2' },
-  { key: 'categories', label: 'Tags', icon: Icon.hash, keys: 'Ctrl+3' },
+  { key: 'read', label: 'Read', icon: Icon.read, keys: 'Ctrl+2' },
+  { key: 'tags', label: 'Tags', icon: Icon.hash, keys: 'Ctrl+3' },
 ]
 
 const NEW: { type: NoteType; label: string }[] = [
@@ -49,11 +49,11 @@ export function Sidebar({
   homeName: string
   settingsOn: boolean
 }) {
-  const tags = collectCategories(notes).filter((t) => t.name !== 'deleted')
+  const tags = collectTags(notes).filter((t) => t.name !== 'deleted')
   const counts = {
     browse: notes.filter((n) => !n.tags.includes('deleted')).length,
-    review: 0,
-    categories: tags.length,
+    read: 0,
+    tags: tags.length,
   }
   const [menu, setMenu] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -140,7 +140,7 @@ export function Sidebar({
             className={row(!settingsOn && section === key && !(key === 'browse' && search))}
           >
             <I size={16} /> <span className="flex-1">{label}</span>
-            {key !== 'review' && <span className="text-[11px] text-paper-dimmer">{counts[key]}</span>}
+            {key !== 'read' && <span className="text-[11px] text-paper-dimmer">{counts[key]}</span>}
           </button>
         ))}
       </nav>
