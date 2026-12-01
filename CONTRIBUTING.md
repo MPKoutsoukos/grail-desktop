@@ -13,5 +13,5 @@ your contribution is published under the same licence. You keep the copyright on
 - Changes to the shared core (`grail/packages/core`) go to the [grail](https://github.com/MPKoutsoukos/grail)
   repo, not here.
 - Keep pull requests small and focused, and say what you changed and why.
-- Run the checks first: `npx tsc --noEmit` and `npm run lint`.
+- Run the checks first: `npm test`, `npx tsc -b` and `npm run lint`.
 - The grail name and icon are covered by [TRADEMARKS.md](TRADEMARKS.md).
