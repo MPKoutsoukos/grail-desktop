@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
-import { excerpt } from '@grail/core'
-import { pickEcho } from '../notes/echo'
+import { excerpt, pickEcho } from '@grail/core'
 import { Icon, Wordmark } from '../ui/icons'
 import type { Note } from '../types'
 
