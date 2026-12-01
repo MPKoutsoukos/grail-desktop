@@ -19,7 +19,7 @@ Website: [grailnotebook.com](https://grailnotebook.com)
 
 - Three-pane layout: sidebar, note list, open note.
 - **Read** stitches dated notes into one continuous text; every `#tag` gets its own read.
-- Tags and saved queries, drawings, pictures and tables, five themes.
+- Tags and saved queries, drawings, pictures and tables, a dark and a light theme.
 - Keyboard shortcuts (press **?** for the list) and native context menus.
 - Soft delete: deleted notes get a `#deleted` tag and can be restored.
 - The notes folder defaults to `Documents\grail`. Put it in a synced folder (Dropbox, OneDrive, etc.) if you want
