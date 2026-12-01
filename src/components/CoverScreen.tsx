@@ -37,9 +37,9 @@ export function CoverScreen({
       ) : null}
 
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-5 px-8 text-center">
-        <h1 className="font-serif text-6xl font-light tracking-tight text-paper">{cover.title || 'grail'}</h1>
+        <h1 className="font-wordmark text-7xl text-accent-light">{cover.title || 'grail'}</h1>
         {cover.subtitle && (
-          <p className="reading max-w-sm text-lg italic leading-relaxed text-paper-dim">{cover.subtitle}</p>
+          <p className="max-w-sm text-sm leading-relaxed text-paper-dim">{cover.subtitle}</p>
         )}
         <p
           className="absolute text-xs text-paper-dimmer"

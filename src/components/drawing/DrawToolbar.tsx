@@ -1,14 +1,4 @@
-import {
-  BrushCleaning,
-  Circle,
-  Eraser,
-  ImagePlus,
-  Minus,
-  Pencil,
-  RectangleHorizontal,
-  Redo2,
-  Undo2,
-} from 'lucide-react'
+import { Circle, Eraser, Minus, Pencil, RectangleHorizontal } from 'lucide-react'
 import { DRAWING_COLORS, DRAWING_SIZES, type Tool } from '@grail/core'
 import { STROKE } from '../../ui/icons'
 
@@ -20,7 +10,7 @@ const TOOLS: { tool: Tool; Icon: typeof Pencil; label: string }[] = [
   { tool: 'ellipse', Icon: Circle, label: 'Ellipse' },
 ]
 
-const iconButton = 'grid h-10 w-10 place-items-center rounded-xl transition-colors'
+const iconButton = 'grid h-10 w-10 place-items-center transition-colors'
 const Divider = () => <span className="h-6 w-px bg-ink-surface2" />
 
 /** The bar under the canvas: tools, colours, sizes, then undo/redo, trace image and clear. */
@@ -53,7 +43,7 @@ export function DrawToolbar({
 }) {
   return (
     <div
-      className="mx-3 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-ink-surface p-2"
+      className="mx-3 mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-ink-surface2 py-2"
       style={{ marginBottom: 'calc(var(--safe-bottom) + 0.75rem)' }}
     >
       <div className="flex items-center gap-0.5">
@@ -63,7 +53,7 @@ export function DrawToolbar({
             onClick={() => onTool(value)}
             aria-label={label}
             title={label}
-            className={`${iconButton} ${tool === value ? 'bg-accent text-[#fffaf2]' : 'text-paper-dim hover:bg-ink-surface2'}`}
+            className={`${iconButton} ${tool === value ? 'bg-accent text-on-accent' : 'text-paper-dim hover:bg-ink-surface2'}`}
           >
             <Icon size={19} strokeWidth={STROKE} />
           </button>
@@ -80,7 +70,7 @@ export function DrawToolbar({
               onClick={() => onColor(swatch)}
               aria-label={`Color ${swatch}`}
               style={{ backgroundColor: swatch }}
-              className={`h-7 w-7 rounded-full border border-black/30 transition-transform ${selected ? 'scale-110 ring-2 ring-accent-light ring-offset-2 ring-offset-ink-surface' : ''}`}
+              className={`h-7 w-7 ${selected ? 'ring-2 ring-paper ring-offset-2 ring-offset-ink' : ''}`}
             />
           )
         })}
@@ -96,34 +86,20 @@ export function DrawToolbar({
               aria-label={`Size ${size}`}
               className={`${iconButton} ${strokeWidth === size ? 'bg-ink-surface2' : 'hover:bg-ink-surface2/60'}`}
             >
-              <span className="rounded-full bg-paper" style={{ width: dot, height: dot }} />
+              <span className="bg-paper" style={{ width: dot, height: dot }} />
             </button>
           )
         })}
       </div>
-      <div className="ml-auto flex items-center gap-0.5 text-paper-dim">
-        <button
-          onClick={onUndo}
-          disabled={!canUndo}
-          aria-label="Undo"
-          className={`${iconButton} hover:bg-ink-surface2 disabled:opacity-30`}
-        >
-          <Undo2 size={19} strokeWidth={STROKE} />
+      <div className="ml-auto flex items-center gap-1 text-sm text-paper-dim">
+        <button onClick={onUndo} disabled={!canUndo} className="px-1 hover:text-paper disabled:opacity-30">
+          [undo]
         </button>
-        <button
-          onClick={onRedo}
-          disabled={!canRedo}
-          aria-label="Redo"
-          className={`${iconButton} hover:bg-ink-surface2 disabled:opacity-30`}
-        >
-          <Redo2 size={19} strokeWidth={STROKE} />
+        <button onClick={onRedo} disabled={!canRedo} className="px-1 hover:text-paper disabled:opacity-30">
+          [redo]
         </button>
-        <label
-          aria-label="Trace over an image"
-          title="Trace over an image"
-          className={`${iconButton} cursor-pointer hover:bg-ink-surface2`}
-        >
-          <ImagePlus size={19} strokeWidth={STROKE} />
+        <label title="Trace over an image" className="cursor-pointer px-1 hover:text-paper">
+          [trace]
           <input
             type="file"
             accept="image/*"
@@ -139,11 +115,9 @@ export function DrawToolbar({
           onClick={() => {
             if (confirm('Clear the whole drawing?')) onClear()
           }}
-          aria-label="Clear"
-          title="Clear"
-          className={`${iconButton} hover:bg-ink-surface2`}
+          className="px-1 hover:text-paper"
         >
-          <BrushCleaning size={19} strokeWidth={STROKE} />
+          [clear]
         </button>
       </div>
     </div>

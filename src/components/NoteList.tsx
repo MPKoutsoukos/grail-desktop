@@ -2,35 +2,17 @@ import { formatDistanceToNowStrict } from 'date-fns'
 import type { ReactNode } from 'react'
 import type { Note } from '../types'
 import { useImage } from '../hooks/useImage'
-import { tagPageName, excerpt, noteKind } from '@grail/core'
-import { Icon, NoteTypeIcon } from '../ui/icons'
+import { excerpt, noteKind } from '@grail/core'
 
 function Thumb({ note }: { note: Note }) {
   const src = useImage(note.drawingPath ?? note.mediaPath)
-  if (src) {
-    return (
-      <img
-        src={src}
-        alt=""
-        className="h-12 w-12 shrink-0 rounded-xl border border-ink-surface2 bg-ink object-cover"
-      />
-    )
-  }
-  const tagPage = tagPageName(note)
+  if (!src) return null
   return (
-    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-accent-light">
-      {tagPage ? <Icon.hash size={20} /> : <NoteTypeIcon type={note.type} size={20} />}
-    </span>
+    <img src={src} alt="" className="h-10 w-10 shrink-0 border border-ink-surface2 bg-ink object-cover" />
   )
 }
 
-function Label({ note }: { note: Note }) {
-  const kind = noteKind(note)
-  if (kind === 'tagPage') return <span className="text-accent-light">tag page</span>
-  if (kind === 'loose') return <span>loose</span>
-  return null
-}
-
+/** A list of notes (on the Tags page): first line, then when and tags, dimmed. */
 export function NoteList({
   notes,
   onOpen,
@@ -44,52 +26,37 @@ export function NoteList({
 }) {
   if (notes.length === 0) return <>{empty}</>
   return (
-    <ul className="space-y-2">
+    <ul>
       {notes.map((note) => {
         const kind = noteKind(note)
         const heading = kind === 'dated' ? excerpt(note.body, 80) || note.title : note.title || 'Untitled'
-        const sub = kind === 'dated' ? note.title : excerpt(note.body)
+        const details = [
+          formatDistanceToNowStrict(note.updated, { addSuffix: true }),
+          kind === 'tagPage' ? 'tag page' : kind === 'loose' ? 'loose' : null,
+          removedIds?.has(note.id) ? 'out of Read' : null,
+        ].filter(Boolean)
         return (
           <li key={note.id}>
             <button
               onClick={() => onOpen(note)}
-              className="group flex w-full items-center gap-3.5 rounded-2xl bg-ink-surface p-3 text-left transition
-                         hover:bg-ink-surface2/70 active:scale-[0.995]"
+              className="flex w-full items-center gap-3 border-b border-dashed border-ink-surface2 px-2 py-2 text-left transition-colors hover:bg-ink-surface"
             >
-              <Thumb note={note} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-serif text-[17px] leading-snug text-paper">
-                  {heading}
+                <span className="block truncate text-sm text-paper">{heading}</span>
+                <span className="mt-0.5 block truncate text-xs text-paper-dimmer">
+                  {details.join(' · ')}
+                  {note.tags.length > 0 && (
+                    <span className="text-accent-light">
+                      {'  '}
+                      {note.tags
+                        .slice(0, 4)
+                        .map((tag) => `#${tag}`)
+                        .join(' ')}
+                    </span>
+                  )}
                 </span>
-                <span className="mt-0.5 flex items-center gap-2 text-xs text-paper-dimmer">
-                  <span className="shrink-0">
-                    {formatDistanceToNowStrict(note.updated, { addSuffix: true })}
-                  </span>
-                  <Label note={note} />
-                  {sub && sub !== heading && <span className="truncate">· {sub}</span>}
-                </span>
-                {(note.tags.length > 0 || removedIds?.has(note.id)) && (
-                  <span className="mt-1.5 flex flex-wrap gap-1">
-                    {note.tags.slice(0, 4).map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-full bg-ink px-2 py-0.5 font-mono text-[11px] text-accent-light/90"
-                      >
-                        #{t}
-                      </span>
-                    ))}
-                    {removedIds?.has(note.id) && (
-                      <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] text-paper-dimmer">
-                        out of Read
-                      </span>
-                    )}
-                  </span>
-                )}
               </span>
-              <Icon.chevronRight
-                size={18}
-                className="shrink-0 text-paper-dimmer opacity-0 transition-opacity group-hover:opacity-100"
-              />
+              <Thumb note={note} />
             </button>
           </li>
         )

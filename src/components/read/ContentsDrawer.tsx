@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import type { Note } from '../../types'
-import { Icon } from '../../ui/icons'
 import { chapterLabel } from './chapterLabel'
 
 /** Side drawer in Read: the fragments in order, loose notes, and what has been set aside. */
@@ -23,7 +22,7 @@ export function ContentsDrawer({
   onRestore: (id: string) => void
   onClearRemoved: () => void
 }) {
-  const item = 'w-full rounded-xl px-2 py-2 text-left text-sm hover:bg-ink-surface2 hover:text-paper'
+  const item = 'w-full px-2 py-1.5 text-left text-sm hover:bg-ink-surface2 hover:text-paper'
   return (
     <div className="fixed inset-0 z-30 flex justify-end bg-black/55 animate-fade" onClick={onClose}>
       <aside
@@ -75,7 +74,7 @@ export function ContentsDrawer({
                   onClick={() => onRestore(note.id)}
                   className={`${item} flex items-center gap-2 text-paper-dimmer`}
                 >
-                  <Icon.restore size={15} className="shrink-0" />
+                  <span className="shrink-0 text-accent">+</span>
                   <span className="truncate">{chapterLabel(note)}</span>
                 </button>
               </li>
