@@ -4,7 +4,6 @@
 import { Fragment as KeyedFragment, type ReactNode } from 'react'
 import { format } from 'date-fns'
 import type { Note, ReadLayout } from '../../types'
-import { Icon } from '../../ui/icons'
 import { marginDate } from '../../dates'
 
 type RenderFragment = (note: Note, options?: { card?: boolean }) => ReactNode
@@ -48,7 +47,7 @@ function Timeline({ notes, renderFragment }: { notes: Note[]; renderFragment: Re
         <KeyedFragment key={note.id}>
           {newDay(notes, i, day) && (
             <p className="eyebrow relative -ml-5 pl-5 pt-2 text-accent-light">
-              <span className="absolute -left-[5px] top-[13px] h-2.5 w-2.5 rounded-full bg-accent-light" />
+              <span className="absolute -left-[4px] top-[9px] h-2 w-2 bg-accent-light" />
               {day(note)}
             </p>
           )}
@@ -70,10 +69,9 @@ function Codex({ notes, renderFragment }: { notes: Note[]; renderFragment: Rende
     <div className="space-y-10">
       {[...groups].map(([tag, tagged]) => (
         <section key={tag}>
-          <h2 className="mb-4 flex items-center gap-3 font-serif text-2xl text-accent-light">
-            <Icon.hash size={20} />
-            {tag}
-            <span className="h-px flex-1 bg-ink-surface2" />
+          <h2 className="mb-4 flex items-center gap-3 font-bold text-accent-light">
+            #{tag}
+            <span className="flex-1 border-t border-dashed border-ink-surface2" />
           </h2>
           <div className="space-y-5">
             {tagged.map((note) => (

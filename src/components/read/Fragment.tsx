@@ -2,7 +2,6 @@ import { useRef, type ReactNode } from 'react'
 import type { Note } from '../../types'
 import { useImage } from '../../hooks/useImage'
 import { Markdown } from '../Markdown'
-import { Icon } from '../../ui/icons'
 
 export interface FragmentActions {
   onEdit: (id: string) => void
@@ -56,24 +55,24 @@ export function Fragment({
       }}
       onDoubleClick={() => actions.onEdit(note.id)}
       onClick={() => actions.onFocus(note.id)}
-      className={`group relative scroll-mt-24 rounded-2xl border-l-2 transition-colors
-        ${highlighted ? 'border-accent-light' : 'border-transparent'} ${card ? 'card p-5' : '-mx-4 px-4 py-1'}`}
+      className={`group relative scroll-mt-24 border-l-2 transition-colors
+        ${highlighted ? 'border-accent' : 'border-transparent'} ${card ? 'card p-5' : '-mx-4 px-4 py-1'}`}
     >
       <div
-        className={`absolute -top-4 right-2 z-10 flex gap-0.5 rounded-xl border border-ink-surface2 bg-ink-surface p-1 shadow-lift transition-opacity
+        className={`absolute -top-4 right-2 z-10 flex border border-ink-surface2 bg-ink-surface px-1 transition-opacity
         ${highlighted ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100'}`}
       >
         <ToolButton label="Edit" keys="E or double-click" onClick={() => actions.onEdit(note.id)}>
-          <Icon.pen size={16} />
+          edit
         </ToolButton>
         <ToolButton label="Move up" keys="Alt+↑" onClick={() => actions.onMove(note.id, -1)}>
-          <Icon.chevronUp size={16} />
+          up
         </ToolButton>
         <ToolButton label="Move down" keys="Alt+↓" onClick={() => actions.onMove(note.id, 1)}>
-          <Icon.chevronDown size={16} />
+          down
         </ToolButton>
         <ToolButton label="Take out of the read" keys="X" onClick={() => actions.onRemove(note.id)}>
-          <Icon.close size={16} />
+          out
         </ToolButton>
         {actions.onDelete && (
           <ToolButton
@@ -82,7 +81,7 @@ export function Fragment({
             danger
             onClick={() => actions.onDelete?.(note.id)}
           >
-            <Icon.trash size={16} />
+            del
           </ToolButton>
         )}
         <span className="sr-only">
@@ -115,9 +114,9 @@ function ToolButton({
       }}
       title={`${label} (${keys})`}
       aria-label={label}
-      className={`grid h-8 w-8 place-items-center rounded-lg text-paper-dim transition-colors hover:bg-ink-surface2 ${danger ? 'hover:text-red-400' : 'hover:text-paper'}`}
+      className={`px-1.5 py-1 text-xs text-paper-dim transition-colors ${danger ? 'hover:text-warn' : 'hover:text-paper'}`}
     >
-      {children}
+      [{children}]
     </button>
   )
 }
@@ -129,9 +128,9 @@ function FragmentContent({ note }: { note: Note }) {
     <>
       {hasPicture &&
         (src ? (
-          <img src={src} alt="" className="my-2 w-full rounded-2xl border border-ink-surface2" />
+          <img src={src} alt="" className="my-2 w-full border border-ink-surface2" />
         ) : (
-          <div className="my-2 h-40 rounded-2xl bg-ink-surface" />
+          <div className="my-2 h-40 bg-ink-surface" />
         ))}
       {note.body && <Markdown>{note.body}</Markdown>}
     </>

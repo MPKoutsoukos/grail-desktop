@@ -1,5 +1,4 @@
-/* Fonts are bundled, not fetched — grail works fully offline. */
-@import '@fontsource-variable/inter';
+/* Fonts are bundled, not fetched: grail works fully offline. */
 @import '@fontsource-variable/newsreader/opsz.css';
 @import '@fontsource-variable/newsreader/opsz-italic.css';
 @import '@fontsource-variable/jetbrains-mono';
@@ -9,17 +8,21 @@
 @tailwind utilities;
 
 :root {
-  /* Default theme (Ink) — overridden at runtime by applyTheme(). */
-  --ink: 22 19 15;
-  --ink-surface: 33 28 22;
-  --ink-surface2: 46 39 31;
-  --paper: 243 236 224;
-  --paper-dim: 207 197 180;
-  --paper-dimmer: 147 136 117;
-  --accent: 181 101 42;
-  --accent-light: 224 149 79;
+  /* The Terminal theme, until applyTheme() sets the chosen one. */
+  --ink: 28 28 28;
+  --ink-surface: 38 38 38;
+  --ink-surface2: 68 68 68;
+  --paper: 208 208 208;
+  --paper-dim: 168 168 168;
+  --paper-dimmer: 138 138 138;
+  --accent: 135 215 95;
+  --accent-light: 255 215 95;
+  --link: 95 175 255;
+  --on-accent: 28 28 28;
 
-  --font-read: 'Newsreader Variable', Georgia, serif;
+  --font-read: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --status-height: 26px;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -32,11 +35,11 @@
   color-scheme: light;
 }
 
-:root[data-read='sans'] {
-  --font-read: 'Inter Variable', system-ui, sans-serif;
+:root[data-read='serif'] {
+  --font-read: 'Newsreader Variable', Georgia, serif;
 }
-:root[data-read='mono'] {
-  --font-read: 'JetBrains Mono Variable', ui-monospace, monospace;
+:root[data-read='sans'] {
+  --font-read: system-ui, sans-serif;
 }
 
 * {
@@ -49,15 +52,20 @@ body {
 }
 body {
   color: rgb(var(--paper));
-  font-family: 'Inter Variable', system-ui, sans-serif;
-  font-feature-settings: 'cv11', 'ss01';
+  font-family: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 14px;
   overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: rgb(var(--accent) / 0.35);
+  background: rgb(var(--accent));
+  color: rgb(var(--ink));
+}
+a {
+  color: rgb(var(--link));
+  text-underline-offset: 0.2em;
 }
 
 @layer components {
@@ -68,33 +76,38 @@ body {
     @apply min-h-[34px] min-w-[34px];
   } /* desktop-sized: a mouse needs less than a thumb */
   .icon-btn {
-    @apply tap inline-flex items-center justify-center rounded-full text-paper-dim
+    @apply tap inline-flex items-center justify-center text-paper-dim
            transition-colors hover:bg-ink-surface hover:text-paper active:bg-ink-surface2
-           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light/60;
+           focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-light;
   }
+  /* A box with a 1px border, like the terminal blocks on the website. */
   .card {
-    @apply rounded-2xl bg-ink-surface shadow-lift;
+    @apply border border-ink-surface2;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-ink-surface px-3 py-1.5 text-xs text-paper-dim
-           transition-colors hover:bg-ink-surface2;
+    @apply inline-flex items-center gap-1.5 border border-ink-surface2 px-2 py-0.5 text-xs text-paper-dim
+           transition-colors hover:border-paper-dimmer hover:text-paper;
   }
   .btn {
-    @apply tap inline-flex items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium
-           transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-light/60;
+    @apply tap inline-flex items-center justify-center gap-2 border px-4 text-sm font-bold
+           transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-light;
   }
   .btn-primary {
-    @apply btn bg-accent text-[#fffaf2] hover:brightness-110 active:brightness-95;
+    @apply btn border-accent bg-accent text-on-accent hover:brightness-110 active:brightness-95;
   }
   .btn-quiet {
-    @apply btn bg-ink-surface text-paper hover:bg-ink-surface2;
+    @apply btn border-ink-surface2 text-paper hover:border-paper-dimmer;
   }
   .field {
-    @apply w-full rounded-xl border border-ink-surface2 bg-ink px-3.5 py-2.5 text-sm text-paper outline-none
-           placeholder:text-paper-dimmer transition-colors focus:border-accent-light/70;
+    @apply w-full border border-ink-surface2 bg-ink px-3 py-2 text-sm text-paper outline-none
+           placeholder:text-paper-dimmer transition-colors focus:border-accent;
   }
+  /* Section headings, like the website's: ## your notes */
   .eyebrow {
-    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-paper-dimmer;
+    @apply text-sm font-bold lowercase text-accent-light;
+  }
+  .eyebrow::before {
+    content: '## ';
   }
   .reading {
     font-family: var(--font-read);
@@ -147,5 +160,4 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: rgb(var(--ink-surface2));
-  border-radius: 3px;
 }

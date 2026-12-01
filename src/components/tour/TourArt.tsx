@@ -1,12 +1,12 @@
-// The animated illustrations on the tour pages. Each one is a small mock-up of the real screen.
+// The animated illustrations on the tour pages. Each one is a small mock-up of the real screen, in a
+// bordered block like the terminal snippets on grailnotebook.com.
 
 import type { ReactNode } from 'react'
-import { Icon } from '../../ui/icons'
 import { fadeIn, useReveal } from './useReveal'
 
 function TourFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="card relative flex min-h-[250px] flex-col justify-center gap-2.5 overflow-hidden p-5">
+    <div className="relative flex min-h-[250px] flex-col justify-center gap-2 overflow-hidden border border-ink-surface2 bg-ink-surface p-5 text-sm">
       {children}
     </div>
   )
@@ -28,15 +28,11 @@ export function WriteArt() {
   return (
     <TourFrame>
       <div className="flex items-center justify-between">
-        <span className="font-serif text-xl text-paper">{nowTitle()}</span>
-        <span className="flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-[#fffaf2]">
-          <Icon.check size={13} /> Save
-        </span>
+        <span className="font-bold text-accent-light">{nowTitle()}</span>
+        <span className="bg-accent px-2 py-0.5 text-xs font-bold text-on-accent">save</span>
       </div>
-      <span className="flex w-fit items-center gap-1.5 rounded-full bg-ink px-2.5 py-0.5 text-[11px] text-paper-dimmer">
-        <Icon.read size={11} className="text-accent-light" /> Gathered into Read
-      </span>
-      <p className="min-h-[84px] font-serif text-lg leading-relaxed text-paper">
+      <span className="text-xs text-paper-dimmer"># gathered into Read</span>
+      <p className="min-h-[84px] leading-relaxed text-paper">
         {tagStart >= 0 ? (
           <>
             {typed.slice(0, tagStart)}
@@ -45,7 +41,7 @@ export function WriteArt() {
         ) : (
           typed
         )}
-        <span className="animate-pulse text-accent-light">▍</span>
+        <span className="text-accent">▍</span>
       </p>
     </TourFrame>
   )
@@ -62,11 +58,11 @@ export function ReadArt() {
   const shown = useReveal(FRAGMENTS.length, 650)
   return (
     <TourFrame>
-      <span className="eyebrow">Read</span>
+      <span className="eyebrow">read</span>
       {FRAGMENTS.map((fragment, i) => (
         <div key={fragment.text} className={`flex gap-3 ${fadeIn(i < shown)}`}>
-          <span className="w-12 shrink-0 pt-1 text-[11px] text-accent-light">{fragment.day}</span>
-          <p className="font-serif text-[16px] leading-relaxed text-paper">{fragment.text}</p>
+          <span className="w-14 shrink-0 text-xs leading-6 text-accent-light">{fragment.day}</span>
+          <p className="leading-relaxed text-paper">{fragment.text}</p>
         </div>
       ))}
     </TourFrame>
@@ -74,42 +70,35 @@ export function ReadArt() {
 }
 
 const MENU_ROWS = ['Saw a fox on the platform at six.', 'A map of every stop.', 'Each stop, one chapter.']
+const MENU_ITEMS = ['edit', 'move up', 'move down', 'take out of the read', 'delete']
 
 /** Page 3: right-clicking a fragment in Read and moving it up with the menu, on a loop. */
 export function MenuArt() {
-  // 0: nothing open · 1: menu open on the middle row · 2: "Move up" highlighted · 3: row moved up
+  // 0: nothing open · 1: menu open on the middle row · 2: "move up" highlighted · 3: row moved up
   const stage = useReveal(3, 1300, 500, true)
   const menuOpen = stage === 1 || stage === 2
   const order = stage >= 3 ? [1, 0, 2] : [0, 1, 2]
-  const item = 'flex items-center gap-2 rounded-lg px-2 py-1.5'
   return (
     <TourFrame>
       {order.map((row) => (
         <div
           key={row}
-          className={`rounded-2xl px-3 py-2.5 font-serif text-[15px] text-paper transition-colors duration-300 ${row === 1 && menuOpen ? 'bg-accent/15' : 'bg-ink'}`}
+          className={`border-l-2 px-3 py-2 text-paper transition-colors duration-300 ${row === 1 && menuOpen ? 'border-accent bg-ink' : 'border-transparent'}`}
         >
           {MENU_ROWS[row]}
         </div>
       ))}
       <div
-        className={`absolute right-5 top-16 w-52 rounded-xl border border-ink-surface2 bg-ink-surface p-1.5 text-[13px] shadow-lift transition-all duration-300 ${menuOpen ? 'scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0'}`}
+        className={`absolute right-5 top-16 w-52 border border-ink-surface2 bg-ink p-1 text-[13px] transition-opacity duration-300 ${menuOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
-        <div className={`${item} text-paper-dim`}>
-          <Icon.pen size={14} /> Edit
-        </div>
-        <div className={`${item} ${stage === 2 ? 'bg-ink-surface2 text-paper' : 'text-paper-dim'}`}>
-          <Icon.chevronUp size={14} /> Move up
-        </div>
-        <div className={`${item} text-paper-dim`}>
-          <Icon.chevronDown size={14} /> Move down
-        </div>
-        <div className={`${item} text-paper-dim`}>
-          <Icon.close size={14} /> Take out of the read
-        </div>
-        <div className={`${item} text-red-400`}>
-          <Icon.trash size={14} /> Delete
-        </div>
+        {MENU_ITEMS.map((item) => (
+          <div
+            key={item}
+            className={`px-2 py-1 ${item === 'move up' && stage === 2 ? 'bg-ink-surface2 text-paper' : item === 'delete' ? 'text-warn' : 'text-paper-dim'}`}
+          >
+            {item}
+          </div>
+        ))}
       </div>
     </TourFrame>
   )
@@ -131,43 +120,31 @@ export function TagArt() {
       {TAGGED.map((note) => (
         <div
           key={note.text}
-          className={`flex items-center justify-between rounded-xl border-[1.5px] bg-ink px-3 py-2 text-sm text-paper transition-all duration-500
-          ${highlighted && note.tagged ? 'border-accent-light' : 'border-transparent'} ${highlighted && !note.tagged ? 'opacity-40' : ''}`}
+          className={`flex items-center justify-between border px-3 py-1.5 text-paper transition-all duration-500
+          ${highlighted && note.tagged ? 'border-accent-light' : 'border-ink-surface2'} ${highlighted && !note.tagged ? 'opacity-40' : ''}`}
         >
           {note.text}
           {note.tagged && <span className="text-xs text-accent-light">#book</span>}
         </div>
       ))}
-      <span
-        className={`mx-auto mt-1 flex items-center gap-1.5 rounded-full bg-accent/20 px-3 py-1 text-[13px] font-medium text-accent-light ${fadeIn(stage >= 2)}`}
-      >
-        <Icon.hash size={14} /> book · 2 notes · its own read
-      </span>
+      <span className={`mt-1 text-accent-light ${fadeIn(stage >= 2)}`}>#book · 2 notes · its own read</span>
     </TourFrame>
   )
 }
 
-const FILES = [
-  { name: '1763460120000.md', icon: Icon.read },
-  { name: '1763461980000.md', icon: Icon.read },
-  { name: '1763461980000-mf2k.png', icon: Icon.image },
-  { name: 'grail-settings.json', icon: Icon.settings },
-]
+const FILES = ['1763460120000.md', '1763461980000.md', '1763461980000-mf2k.png', 'grail-settings.json']
 
-/** Page 5: the files grail writes into the home folder. */
+/** Page 5: the files grail writes into the home folder, as `ls` would list them. */
 export function FilesArt() {
   const shown = useReveal(FILES.length, 420)
   return (
     <TourFrame>
-      <span className="mb-1 flex items-center gap-2.5 text-[15px] font-medium text-paper">
-        <Icon.folder size={20} className="text-accent-light" /> Documents\grail
+      <span className="text-paper">
+        <span className="text-accent">$ </span>ls ~/Documents/grail
       </span>
       {FILES.map((file, i) => (
-        <span
-          key={file.name}
-          className={`flex items-center gap-2.5 pl-3 font-mono text-[12.5px] text-paper-dim ${fadeIn(i < shown)}`}
-        >
-          <file.icon size={15} className="text-paper-dimmer" /> {file.name}
+        <span key={file} className={`text-paper-dim ${fadeIn(i < shown)}`}>
+          {file}
         </span>
       ))}
     </TourFrame>

@@ -43,7 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   cover: DEFAULT_COVER,
   reviewTemplate: DEFAULT_READ_LAYOUT,
-  readingFont: 'serif',
+  readingFont: 'mono',
   echoes: true,
   linkPreviews: false,
 }

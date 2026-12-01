@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Stage, Layer, Rect, Image as KonvaImage } from 'react-konva'
 import Konva from 'konva'
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import {
   DRAWING_COLORS,
   DRAWING_PAPER,
@@ -252,7 +252,7 @@ export function DrawingCanvas({
   }
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-ink text-paper view-enter">
+    <div className="flex h-[calc(100dvh-var(--status-height))] flex-col bg-ink text-paper view-enter">
       <header
         className="flex items-center gap-1 px-2 pb-1"
         style={{ paddingTop: 'calc(var(--safe-top) + 0.5rem)' }}
@@ -264,20 +264,17 @@ export function DrawingCanvas({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Untitled"
-          className="min-w-0 flex-1 bg-transparent font-serif text-xl text-paper outline-none placeholder:text-paper-dimmer"
+          className="min-w-0 flex-1 bg-transparent font-bold text-accent-light outline-none placeholder:text-paper-dimmer"
         />
-        <span className={`px-2 text-xs ${saveError ? 'text-red-400' : 'text-paper-dimmer'}`}>
-          {saveError ?? (saving ? 'Saving…' : 'Saved')}
+        <span className={`px-2 text-xs ${saveError ? 'text-warn' : 'text-paper-dimmer'}`}>
+          {saveError ?? (saving ? 'saving…' : 'saved')}
         </span>
-        <button onClick={confirmDelete} aria-label="Delete" className="icon-btn hover:text-red-400">
-          <Trash2 size={20} strokeWidth={STROKE} />
+        <button onClick={confirmDelete} className="px-2 text-sm text-paper-dim hover:text-warn">
+          [del]
         </button>
       </header>
 
-      <div
-        ref={wrapperRef}
-        className="mx-3 flex-1 overflow-hidden rounded-3xl border border-ink-surface2 bg-ink-surface/40 shadow-lift"
-      >
+      <div ref={wrapperRef} className="mx-3 flex-1 overflow-hidden border border-ink-surface2">
         {viewport.w > 0 && fit && canvas && (
           <Stage
             ref={stageRef}
@@ -291,14 +288,7 @@ export function DrawingCanvas({
           >
             {/* Paper and background image on one layer, strokes on another, so the eraser only cuts strokes. */}
             <Layer listening={false} x={fit.x} y={fit.y} scaleX={fit.scale} scaleY={fit.scale}>
-              <Rect
-                x={0}
-                y={0}
-                width={canvas.w}
-                height={canvas.h}
-                fill={DRAWING_PAPER}
-                cornerRadius={4 / fit.scale}
-              />
+              <Rect x={0} y={0} width={canvas.w} height={canvas.h} fill={DRAWING_PAPER} />
               {backgroundImage && background && (
                 <KonvaImage image={backgroundImage} width={canvas.w} height={canvas.h} />
               )}

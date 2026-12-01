@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type { Settings } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import type { Home } from '@grail/core'
-import { SIDECARS } from '@grail/core'
+import { SIDECARS, currentTheme } from '@grail/core'
 import { useSidecar } from './useSidecar'
 
 const normalize = (input: unknown): Settings => {
@@ -10,6 +10,8 @@ const normalize = (input: unknown): Settings => {
   return {
     ...DEFAULT_SETTINGS,
     ...raw,
+    // Settings hold a copy of the theme; the built-in themes may have changed since.
+    theme: currentTheme(raw.theme),
     cover: { ...DEFAULT_SETTINGS.cover, ...raw.cover },
   }
 }
