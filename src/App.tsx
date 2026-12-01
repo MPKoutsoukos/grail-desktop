@@ -12,6 +12,7 @@ import { applyTheme } from './theme/themes'
 import { clearConfirm, currentFolder, folderLabel, folderNeeded, pendingConfirm } from './home/folder'
 import { NotesPane } from './components/NotesPane'
 import { Sidebar, type Section as Tab } from './components/Sidebar'
+import { StatusBar } from './components/StatusBar'
 import { TagsView } from './components/TagsView'
 import { NoteEditor } from './components/NoteEditor'
 import { ReadView } from './components/ReadView'
@@ -338,11 +339,13 @@ function App() {
             void newNote(type)
           }}
           onSettings={openSettings}
-          homeName={folderLabel(currentFolder()).split(/[\\/]/).filter(Boolean).pop() ?? 'Home'}
           settingsOn={overlay !== null}
         />
         {withList && (
-          <div className="fixed inset-y-0 left-56 z-10 w-80 border-r border-ink-surface2/70 bg-ink-surface/30">
+          <div
+            className="fixed left-56 top-0 z-10 w-80 border-r border-ink-surface2 bg-ink"
+            style={{ bottom: 'var(--status-height)' }}
+          >
             <NotesPane
               notes={notes}
               search={search}
@@ -354,9 +357,22 @@ function App() {
             />
           </div>
         )}
-        <main style={{ paddingLeft: left, ['--content-left' as string]: left }} className="min-h-[100dvh]">
+        <main
+          style={{
+            paddingLeft: left,
+            paddingBottom: 'var(--status-height)',
+            ['--content-left' as string]: left,
+          }}
+          className="min-h-[100dvh]"
+        >
           {renderPage()}
         </main>
+        <StatusBar
+          section={overlay || readTag ? null : tab}
+          onSection={showTab}
+          folder={folderLabel(currentFolder())}
+          onShortcuts={() => setShortcutsOpen(true)}
+        />
         {shortcutsOpen && <Shortcuts onClose={() => setShortcutsOpen(false)} />}
         {importing.length > 0 && (
           <ImportSheet candidates={importing} onImport={importSelected} onDismiss={() => setImporting([])} />

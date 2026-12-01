@@ -5,34 +5,27 @@ import { useImage } from '../hooks/useImage'
 import { pickImages } from '../native/pick'
 import { useLatest } from '../hooks/useLatest'
 import { Markdown } from './Markdown'
-import { TopBar } from '../ui/primitives'
-import { Icon } from '../ui/icons'
+import { TextButton, TopBar } from '../ui/primitives'
 
+/** Says where the note shows up: as a tag's page, in Read, or only in Notes. */
 function KindBadge({ note }: { note: Note }) {
   const kind = noteKind(note)
-  const [I, text] =
-    kind === 'tagPage'
-      ? [Icon.hash, `Page for #${tagPageName(note)}`]
-      : kind === 'dated'
-        ? [Icon.read, 'Gathered into Read']
-        : [Icon.pen, 'Loose note · kept out of Read']
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-surface px-2.5 py-1 text-xs text-paper-dimmer">
-      <I size={13} className="text-accent-light" />
-      {text}
-    </span>
-  )
+  let text = 'loose note, kept out of Read'
+  if (kind === 'tagPage') text = `the page for #${tagPageName(note)}`
+  else if (kind === 'dated') text = 'gathered into Read'
+  return <span className="text-xs text-paper-dimmer"># {text}</span>
 }
 
+// Each toolbar button shows the markdown it types.
 const TOOLS = [
-  { I: Icon.bold, t: 'Bold' },
-  { I: Icon.italic, t: 'Italic' },
-  { I: Icon.heading, t: 'Heading' },
-  { I: Icon.list, t: 'List' },
-  { I: Icon.quote, t: 'Quote' },
-  { I: Icon.code, t: 'Code' },
-  { I: Icon.link, t: 'Link' },
-  { I: Icon.hash, t: 'Tag' },
+  { label: '**', t: 'Bold' },
+  { label: '*', t: 'Italic' },
+  { label: '##', t: 'Heading' },
+  { label: '-', t: 'List' },
+  { label: '>', t: 'Quote' },
+  { label: '`', t: 'Code' },
+  { label: '[]()', t: 'Link' },
+  { label: '#', t: 'Tag' },
 ]
 
 type Draft = { title: string; body: string }
@@ -191,27 +184,21 @@ export function NoteEditor({
         onBack={showBack ? close : undefined}
         title={
           <span className="text-xs text-paper-dimmer">
-            {dirty ? 'Saving…' : 'Saved'} · {words} {words === 1 ? 'word' : 'words'}
+            {dirty ? 'saving…' : 'saved'} · {words} {words === 1 ? 'word' : 'words'}
           </span>
         }
       >
-        <button
-          onClick={() => setPreview((p) => !p)}
-          aria-label={preview ? 'Edit' : 'Preview'}
-          className={`icon-btn ${preview ? 'text-accent-light' : ''}`}
-        >
-          {preview ? <Icon.pen /> : <Icon.eye />}
-        </button>
-        <button onClick={remove} aria-label="Delete" className="icon-btn hover:text-red-400">
-          <Icon.trash />
-        </button>
+        <TextButton onClick={() => setPreview((on) => !on)}>{preview ? 'edit' : 'view'}</TextButton>
+        <TextButton onClick={remove} danger>
+          del
+        </TextButton>
         {/* The note already saves as you type; this button saves anything pending and closes it. */}
         <button
           onClick={close}
           title="Save and close (Ctrl+Enter)"
-          className="btn-primary ml-1 h-9 gap-1.5 px-4 text-sm"
+          className="btn-primary ml-2 h-8 min-h-0 px-3"
         >
-          <Icon.check size={16} /> Save
+          save
         </button>
       </TopBar>
 
@@ -219,9 +206,9 @@ export function NoteEditor({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Untitled"
-        className="w-full bg-transparent font-serif text-[28px] leading-tight text-paper outline-none placeholder:text-paper-dimmer"
+        className="w-full bg-transparent text-lg font-bold leading-tight text-accent-light outline-none placeholder:text-paper-dimmer"
       />
-      <div className="mb-5 mt-2">
+      <div className="mb-5 mt-1">
         <KindBadge note={{ ...note, title, body }} />
       </div>
 
@@ -231,26 +218,21 @@ export function NoteEditor({
             <img
               src={image}
               alt=""
-              className="max-h-[60vh] w-full rounded-2xl border border-ink-surface2 object-contain"
+              className="max-h-[60vh] w-full border border-ink-surface2 object-contain"
             />
           </button>
         ) : (
           <button
             onClick={attach}
-            className="mb-5 flex h-44 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-ink-surface2 text-paper-dimmer hover:border-accent-light/60 hover:text-paper"
+            className="mb-5 flex h-44 w-full items-center justify-center border border-dashed border-ink-surface2 text-sm text-paper-dimmer hover:border-accent hover:text-paper"
           >
-            <Icon.imagePlus size={28} />{' '}
-            <span className="text-sm">{note.mediaPath ? 'Loading…' : 'Choose an image'}</span>
+            {note.mediaPath ? 'loading…' : '[choose an image]'}
           </button>
         ))}
 
       {preview ? (
-        <div className="reading min-h-[50vh] text-[19px]">
-          {body ? (
-            <Markdown>{body}</Markdown>
-          ) : (
-            <p className="italic text-paper-dimmer">Nothing written yet.</p>
-          )}
+        <div className="reading min-h-[50vh] text-[15px]">
+          {body ? <Markdown>{body}</Markdown> : <p className="text-paper-dimmer"># nothing written yet</p>}
         </div>
       ) : (
         <textarea
@@ -268,17 +250,17 @@ export function NoteEditor({
           }}
           placeholder="Begin anywhere…"
           autoFocus={!note.body && note.type === 'text'}
-          className="reading min-h-[50vh] w-full resize-none bg-transparent text-[19px] leading-[1.7] text-paper outline-none placeholder:italic placeholder:text-paper-dimmer"
+          className="reading min-h-[50vh] w-full resize-none bg-transparent text-[15px] leading-[1.7] text-paper caret-accent outline-none placeholder:text-paper-dimmer"
         />
       )}
 
       {!preview && (
         <div
-          className="fixed bottom-0 right-0 z-20 border-t border-ink-surface2/70 bg-ink/90 backdrop-blur-md"
-          style={{ left: 'var(--content-left, 0px)', paddingBottom: 'var(--safe-bottom)' }}
+          className="fixed right-0 z-20 border-t border-ink-surface2 bg-ink"
+          style={{ left: 'var(--content-left, 0px)', bottom: 'var(--status-height)' }}
         >
           <div className="page flex items-center gap-0.5 overflow-x-auto py-1.5">
-            {TOOLS.map(({ I, t }) => (
+            {TOOLS.map(({ label, t }) => (
               <button
                 key={t}
                 type="button"
@@ -286,9 +268,9 @@ export function NoteEditor({
                 aria-label={t}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => apply(t)}
-                className="icon-btn h-10 min-h-0 w-10 min-w-0 shrink-0 rounded-xl"
+                className="h-9 shrink-0 px-3 text-sm font-bold text-paper-dim hover:bg-ink-surface hover:text-paper"
               >
-                <I size={19} />
+                {label}
               </button>
             ))}
           </div>

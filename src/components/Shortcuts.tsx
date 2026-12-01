@@ -1,5 +1,3 @@
-import { Icon } from '../ui/icons'
-
 // Every keyboard shortcut, in one place: "?" anywhere (outside a text field) or Settings → Keyboard shortcuts.
 const GROUPS: { title: string; keys: [string, string][] }[] = [
   {
@@ -41,7 +39,7 @@ const Kbd = ({ k }: { k: string }) => (
   <span className="flex flex-wrap justify-end gap-1">
     {k.split(/\s{2}or\s{2}| · /).map((part, i, all) => (
       <span key={i} className="flex items-center gap-1">
-        <kbd className="rounded-md border border-ink-surface2 bg-ink px-1.5 py-0.5 font-mono text-[11.5px] text-paper">
+        <kbd className="border border-ink-surface2 bg-ink px-1.5 py-0.5 font-mono text-[11.5px] text-paper">
           {part}
         </kbd>
         {i < all.length - 1 && (
@@ -62,12 +60,12 @@ export function Shortcuts({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-label="Keyboard shortcuts"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-ink-surface p-6 shadow-lift"
+        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto border border-ink-surface2 bg-ink-surface p-6"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-serif text-2xl text-paper">Keyboard shortcuts</h2>
-          <button onClick={onClose} aria-label="Close" className="icon-btn">
-            <Icon.close />
+          <h2 className="text-sm font-bold text-paper">keyboard shortcuts</h2>
+          <button onClick={onClose} aria-label="Close" className="text-sm text-paper-dim hover:text-paper">
+            [close]
           </button>
         </div>
         <div className="grid gap-6 md:grid-cols-2">

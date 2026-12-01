@@ -4,7 +4,6 @@ import { taggedNotes, collectTags } from '@grail/core'
 import { isQueryActive, matchesQuery, matchesText, queryTags, toggleQueryTag } from '@grail/core'
 import { NoteList } from './NoteList'
 import { Empty, SearchField, TopBar } from '../ui/primitives'
-import { Icon } from '../ui/icons'
 
 export function TagsView({
   notes,
@@ -68,20 +67,20 @@ export function TagsView({
           {tagged.length > 0 && (
             <button
               onClick={() => onRead(openTag)}
-              className="btn-quiet h-10 min-h-0 rounded-full px-4 text-accent-light"
+              className="px-1 text-sm text-accent-light hover:text-paper"
             >
-              <Icon.read size={18} /> Read
+              [read]
             </button>
           )}
         </TopBar>
         <div className="mb-4">
-          <SearchField value={tagSearch} onChange={setTagSearch} placeholder={`Search #${openTag}`} />
+          <SearchField value={tagSearch} onChange={setTagSearch} placeholder={`search #${openTag}`} />
         </div>
         <NoteList
           notes={shown}
           onOpen={onOpen}
           empty={
-            <Empty icon={<Icon.hash />} title={tagged.length ? 'Nothing matches' : 'Nothing tagged yet'}>
+            <Empty title={tagged.length ? 'Nothing matches' : 'Nothing tagged yet'}>
               {tagged.length ? (
                 'Try another word.'
               ) : (
@@ -98,7 +97,7 @@ export function TagsView({
 
   return (
     <div className="page pb-36 view-enter">
-      <TopBar title="Tags" sub={`${tags.length} in use`}>
+      <TopBar title="tags" sub={`${tags.length} in use`}>
         {header}
       </TopBar>
 
@@ -113,7 +112,7 @@ export function TagsView({
             return (
               <span
                 key={view.id}
-                className={`chip pr-1.5 ${selected ? 'bg-accent text-[#fffaf2] hover:bg-accent' : ''}`}
+                className={`chip pr-1.5 ${selected ? 'bg-accent text-on-accent hover:bg-accent' : ''}`}
               >
                 <button onClick={selected ? reset : select} className="max-w-[11rem] truncate">
                   {view.name}
@@ -124,9 +123,9 @@ export function TagsView({
                     if (selected) reset()
                   }}
                   aria-label={`Delete ${view.name}`}
-                  className="rounded-full p-0.5 opacity-60 hover:opacity-100"
+                  className="opacity-60 hover:opacity-100"
                 >
-                  <Icon.close size={13} />
+                  x
                 </button>
               </span>
             )
@@ -135,12 +134,7 @@ export function TagsView({
       )}
 
       <div className="mb-3">
-        <SearchField
-          value={query}
-          onChange={changeQuery}
-          placeholder="#npcs #active -#draft  OR  words"
-          mono
-        />
+        <SearchField value={query} onChange={changeQuery} placeholder="#npcs #active -#draft  OR  words" />
       </div>
 
       {searching ? (
@@ -153,7 +147,7 @@ export function TagsView({
                 <button
                   key={name}
                   onClick={() => changeQuery(toggleQueryTag(query, name))}
-                  className={`chip font-mono ${included ? 'bg-accent text-[#fffaf2] hover:bg-accent' : excluded ? 'bg-red-900/30 text-red-300 line-through' : ''}`}
+                  className={`chip font-mono ${included ? 'bg-accent text-on-accent hover:bg-accent' : excluded ? 'bg-red-900/30 text-red-300 line-through' : ''}`}
                 >
                   #{name}
                   <span className="opacity-60">{count}</span>
@@ -192,36 +186,31 @@ export function TagsView({
               </span>
             )}
           </div>
-          <NoteList
-            notes={matching}
-            onOpen={onOpen}
-            empty={<Empty icon={<Icon.search />} title="No matches" />}
-          />
+          <NoteList notes={matching} onOpen={onOpen} empty={<Empty title="No matches" />} />
         </>
       ) : tags.length === 0 ? (
-        <Empty icon={<Icon.hash />} title="No tags yet">
+        <Empty title="No tags yet">
           Write <span className="font-mono text-accent-light">#places</span> anywhere in a note, or title an
           empty note
           <span className="font-mono text-accent-light"> #places</span> to give the tag its own page.
         </Empty>
       ) : (
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <ul>
           {tags.map(({ name, count }) => (
             <li key={name}>
+              {/* The bar compares this tag's size with the biggest tag's. */}
               <button
                 onClick={() => {
                   setOpenTag(name)
                   setTagSearch('')
                 }}
-                className="relative flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-ink-surface px-4 py-3.5 text-left transition hover:bg-ink-surface2/70"
+                className="flex w-full items-center gap-4 border-b border-dashed border-ink-surface2 px-2 py-2 text-left text-sm transition-colors hover:bg-ink-surface"
               >
-                <span
-                  className="absolute inset-y-0 left-0 bg-accent/10"
-                  style={{ width: `${(count / maxCount) * 100}%` }}
-                />
-                <Icon.hash size={18} className="relative text-accent-light" />
-                <span className="relative min-w-0 flex-1 truncate text-[15px] text-paper">{name}</span>
-                <span className="relative font-mono text-xs text-paper-dimmer">{count}</span>
+                <span className="min-w-0 flex-1 truncate text-accent-light">#{name}</span>
+                <span className="text-xs text-accent">
+                  {'■'.repeat(Math.max(1, Math.round((count / maxCount) * 12)))}
+                </span>
+                <span className="w-8 text-right text-xs text-paper-dimmer">{count}</span>
               </button>
             </li>
           ))}

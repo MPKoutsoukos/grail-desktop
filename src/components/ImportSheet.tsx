@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { ScreenshotRef } from '../native/pick'
 import { Sheet } from '../ui/primitives'
-import { Icon } from '../ui/icons'
 
 // Review a batch of images, deselect any, and import the rest as image notes.
 export function ImportSheet({
@@ -35,12 +34,12 @@ export function ImportSheet({
             <button
               key={c.key}
               onClick={() => toggle(c.key)}
-              className={`relative aspect-square overflow-hidden rounded-xl border-2 transition ${off ? 'border-transparent opacity-30' : 'border-accent-light'}`}
+              className={`relative aspect-square overflow-hidden border-2 transition ${off ? 'border-transparent opacity-30' : 'border-accent'}`}
             >
               <img src={c.src} alt={c.name} className="h-full w-full object-cover" />
               {!off && (
-                <span className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-accent text-[#fffaf2]">
-                  <Icon.check size={13} />
+                <span className="absolute right-1 top-1 bg-accent px-1 text-xs font-bold text-on-accent">
+                  [x]
                 </span>
               )}
             </button>

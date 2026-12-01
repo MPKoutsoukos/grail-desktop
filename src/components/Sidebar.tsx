@@ -2,28 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { collectTags } from '@grail/core'
 import type { Note, NoteType } from '../types'
 import type { SavedView } from '../types'
-import { Icon, NoteTypeIcon, Wordmark } from '../ui/icons'
+import { Wordmark } from '../ui/icons'
 import { ENV } from '../env'
 import { contextMenu } from '../native/menu'
 
 export type Section = 'browse' | 'read' | 'tags'
 
-const NAV: { key: Section; label: string; icon: typeof Icon.library; keys: string }[] = [
-  { key: 'browse', label: 'Notes', icon: Icon.library, keys: 'Ctrl+1' },
-  { key: 'read', label: 'Read', icon: Icon.read, keys: 'Ctrl+2' },
-  { key: 'tags', label: 'Tags', icon: Icon.hash, keys: 'Ctrl+3' },
-]
-
 const NEW: { type: NoteType; label: string }[] = [
-  { type: 'text', label: 'Note' },
-  { type: 'drawing', label: 'Drawing' },
-  { type: 'media', label: 'Image' },
+  { type: 'text', label: 'note' },
+  { type: 'drawing', label: 'drawing' },
+  { type: 'media', label: 'image' },
 ]
 
-const row = (on: boolean) =>
-  `flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors ${on ? 'bg-accent/20 text-paper' : 'text-paper-dim hover:bg-ink-surface2/70 hover:text-paper'}`
+const row = (selected: boolean) =>
+  `flex w-full items-center gap-2 px-2 py-1 text-left text-[13px] transition-colors ${selected ? 'bg-ink-surface2 text-paper' : 'text-paper-dim hover:bg-ink-surface2/60 hover:text-paper'}`
 
-// The left column: what to look at (Notes, Read, Tags, your tags and saved views), New, and Settings.
+// The left column: the wordmark, + new note, saved views, your tags, and settings. Notes / Read / Tags
+// are in the status bar at the bottom (StatusBar.tsx).
 export function Sidebar({
   section,
   onSection,
@@ -34,179 +29,149 @@ export function Sidebar({
   onReadTag,
   onNew,
   onSettings,
-  homeName,
   settingsOn,
 }: {
   section: Section
-  onSection: (s: Section) => void
+  onSection: (section: Section) => void
   notes: Note[]
   views: SavedView[]
   search: string
-  onSearch: (q: string) => void
+  onSearch: (query: string) => void
   onReadTag: (tag: string) => void
   onNew: (type: NoteType) => void
   onSettings: () => void
-  homeName: string
   settingsOn: boolean
 }) {
-  const tags = collectTags(notes).filter((t) => t.name !== 'deleted')
-  const counts = {
-    browse: notes.filter((n) => !n.tags.includes('deleted')).length,
-    read: 0,
-    tags: tags.length,
-  }
-  const [menu, setMenu] = useState(false)
+  const tags = collectTags(notes).filter((tag) => tag.name !== 'deleted')
+  const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!menu) return
+    if (!menuOpen) return
     const close = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(false)
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false)
     }
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenu(false)
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
     }
     window.addEventListener('mousedown', close)
-    window.addEventListener('keydown', esc)
+    window.addEventListener('keydown', escape)
     return () => {
       window.removeEventListener('mousedown', close)
-      window.removeEventListener('keydown', esc)
+      window.removeEventListener('keydown', escape)
     }
-  }, [menu])
+  }, [menuOpen])
 
-  const showTag = (t: string) => {
+  const showTag = (tag: string) => {
     onSection('browse')
-    onSearch(`#${t}`)
+    onSearch(`#${tag}`)
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 flex w-56 select-none flex-col border-r border-ink-surface2/70 bg-ink-surface/60">
-      <div className="flex items-center gap-2 px-4 pb-3 pt-4">
-        <Wordmark size={24} className="text-accent-light" />
-        {ENV !== 'prod' && (
-          <span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent-light">
-            {ENV}
-          </span>
-        )}
+    <aside
+      className="fixed left-0 top-0 z-20 flex w-56 select-none flex-col border-r border-ink-surface2 bg-ink"
+      style={{ bottom: 'var(--status-height)' }}
+    >
+      <div className="flex items-baseline gap-2 px-4 pb-3 pt-4">
+        <Wordmark size={30} className="text-accent-light" />
+        {ENV !== 'prod' && <span className="text-xs text-accent">[{ENV}]</span>}
       </div>
 
-      <div ref={menuRef} className="relative mx-3 mb-3 flex">
+      <div ref={menuRef} className="relative mx-3 mb-4 flex">
         <button
           onClick={() => onNew('text')}
           title="New note (Ctrl+N)"
-          className="flex flex-1 items-center gap-2 rounded-l-md bg-accent px-3 py-1.5 text-[13px] font-medium text-[#fffaf2] hover:brightness-110"
+          className="flex-1 bg-accent px-3 py-1.5 text-left text-[13px] font-bold text-on-accent hover:brightness-110"
         >
-          <Icon.plus size={15} strokeWidth={2.25} /> New note
+          + new note
         </button>
         <button
-          onClick={() => setMenu((m) => !m)}
+          onClick={() => setMenuOpen((open) => !open)}
           aria-label="New…"
-          aria-expanded={menu}
-          className="rounded-r-md border-l border-black/20 bg-accent px-1.5 text-[#fffaf2] hover:brightness-110"
+          aria-expanded={menuOpen}
+          className="border-l border-ink/30 bg-accent px-2 text-[13px] font-bold text-on-accent hover:brightness-110"
         >
-          <Icon.chevronDown size={15} />
+          v
         </button>
-        {menu && (
+        {menuOpen && (
           <div
             role="menu"
-            className="absolute left-0 right-0 top-full z-30 mt-1 rounded-lg border border-ink-surface2 bg-ink-surface p-1 shadow-lift"
+            className="absolute left-0 right-0 top-full z-30 mt-1 border border-ink-surface2 bg-ink-surface p-1"
           >
-            {NEW.map((o) => (
+            {NEW.map((option) => (
               <button
-                key={o.type}
+                key={option.type}
                 role="menuitem"
                 onClick={() => {
-                  setMenu(false)
-                  onNew(o.type)
+                  setMenuOpen(false)
+                  onNew(option.type)
                 }}
                 className={row(false)}
               >
-                <NoteTypeIcon type={o.type} size={15} /> {o.label}
-                {o.type === 'text' && <span className="ml-auto text-[11px] text-paper-dimmer">Ctrl+N</span>}
+                <span className="text-accent">&gt;</span> {option.label}
+                {option.type === 'text' && (
+                  <span className="ml-auto text-[11px] text-paper-dimmer">Ctrl+N</span>
+                )}
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <nav className="space-y-0.5 px-2">
-        {NAV.map(({ key, label, icon: I, keys }) => (
-          <button
-            key={key}
-            onClick={() => {
-              onSection(key)
-              if (key === 'browse') onSearch('')
-            }}
-            title={`${label} (${keys})`}
-            className={row(!settingsOn && section === key && !(key === 'browse' && search))}
-          >
-            <I size={16} /> <span className="flex-1">{label}</span>
-            {key !== 'read' && <span className="text-[11px] text-paper-dimmer">{counts[key]}</span>}
-          </button>
-        ))}
-      </nav>
-
-      <div className="mt-4 min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {views.length > 0 && (
           <>
-            <p className="px-2 pb-1 text-[11px] font-semibold text-paper-dimmer">Saved views</p>
-            {views.map((v) => (
+            <p className="eyebrow px-2 pb-1 text-[13px]">views</p>
+            {views.map((view) => (
               <button
-                key={v.id}
+                key={view.id}
                 onClick={() => {
                   onSection('browse')
-                  onSearch(v.query)
+                  onSearch(view.query)
                 }}
-                title={v.query}
-                className={row(section === 'browse' && search === v.query)}
+                title={view.query}
+                className={row(section === 'browse' && search === view.query)}
               >
-                <Icon.rows size={15} /> <span className="truncate">{v.name}</span>
+                <span className="truncate">{view.name}</span>
               </button>
             ))}
-            <div className="h-3" />
+            <div className="h-4" />
           </>
         )}
-        {tags.length > 0 && <p className="px-2 pb-1 text-[11px] font-semibold text-paper-dimmer">Tags</p>}
-        {tags.map((t) => (
-          <div key={t.name} className="group relative">
+        {tags.length > 0 && <p className="eyebrow px-2 pb-1 text-[13px]">tags</p>}
+        {tags.map((tag) => (
+          <div key={tag.name} className="group relative">
             <button
-              onClick={() => showTag(t.name)}
+              onClick={() => showTag(tag.name)}
               onContextMenu={(e) => {
                 e.preventDefault()
                 void contextMenu([
-                  { label: `Show #${t.name}`, action: () => showTag(t.name) },
-                  { label: `Read #${t.name}`, action: () => onReadTag(t.name) },
+                  { label: `Show #${tag.name}`, action: () => showTag(tag.name) },
+                  { label: `Read #${tag.name}`, action: () => onReadTag(tag.name) },
                 ])
               }}
-              className={row(section === 'browse' && search === `#${t.name}`)}
+              className={row(section === 'browse' && search === `#${tag.name}`)}
             >
-              <span className="text-accent-light/80">#</span>
-              <span className="flex-1 truncate">{t.name}</span>
-              <span className="text-[11px] text-paper-dimmer group-hover:opacity-0">{t.count}</span>
+              <span className="flex-1 truncate text-accent-light">#{tag.name}</span>
+              <span className="text-[11px] text-paper-dimmer group-hover:opacity-0">{tag.count}</span>
             </button>
             <button
-              onClick={() => onReadTag(t.name)}
-              title={`Read #${t.name}`}
-              aria-label={`Read #${t.name}`}
-              className="absolute right-1 top-1/2 hidden -translate-y-1/2 rounded p-1 text-paper-dimmer hover:bg-ink-surface2 hover:text-paper group-hover:block"
+              onClick={() => onReadTag(tag.name)}
+              title={`Read #${tag.name}`}
+              className="absolute right-1 top-1/2 hidden -translate-y-1/2 px-1 text-[11px] text-paper-dimmer hover:text-paper group-hover:block"
             >
-              <Icon.read size={14} />
+              [read]
             </button>
           </div>
         ))}
       </div>
 
-      <div className="flex items-center gap-1 border-t border-ink-surface2/70 px-2 py-2">
-        <span className="min-w-0 flex-1 truncate px-2 text-[11px] text-paper-dimmer" title={homeName}>
-          <Icon.folder size={12} className="mr-1 inline -translate-y-px" />
-          {homeName}
-        </span>
+      <div className="border-t border-ink-surface2 px-4 py-2">
         <button
           onClick={onSettings}
           title="Settings (Ctrl+,)"
-          aria-label="Settings"
-          className={`rounded-md p-1.5 ${settingsOn ? 'bg-accent/20 text-paper' : 'text-paper-dim hover:bg-ink-surface2 hover:text-paper'}`}
+          className={`text-[13px] ${settingsOn ? 'text-paper' : 'text-paper-dim hover:text-paper'}`}
         >
-          <Icon.settings size={16} />
+          [settings]
         </button>
       </div>
     </aside>
