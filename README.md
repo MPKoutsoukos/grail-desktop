@@ -1,8 +1,12 @@
 # grail desktop
 
+[![Desktop](https://github.com/MPKoutsoukos/grail-desktop/actions/workflows/desktop.yml/badge.svg)](https://github.com/MPKoutsoukos/grail-desktop/actions/workflows/desktop.yml)
+
 The Windows and Linux version of [grail](https://github.com/MPKoutsoukos/grail), a local-first notebook. Notes
 are plain Markdown files in a folder you choose, in the same format as the Android app. There's no account, no
 ads and no tracking.
+
+<img src="docs/screenshot.png" width="800" alt="grail on the desktop: sidebar with tags, the list of notes, and the open note">
 
 ## Download
 
