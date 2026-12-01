@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { Note } from '../types'
 import { useLatest } from './useLatest'
 
-export interface ReviewKeyboard {
+export interface ReadKeyboard {
   notes: Note[]
   /** The fragment picked with the keyboard (or by clicking); the action keys work on it. */
   focusedId: string | null
@@ -23,7 +23,7 @@ export interface ReviewKeyboard {
  *   X            take out     Delete          delete (asks first)
  *   C            contents     Esc             let go of the fragment
  */
-export function useReviewKeyboard(options: ReviewKeyboard) {
+export function useReadKeyboard(options: ReadKeyboard) {
   const latest = useLatest(options)
 
   useEffect(() => {

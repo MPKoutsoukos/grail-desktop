@@ -1,24 +1,24 @@
 // Read: one notebook's fragments in order, in the layout chosen in Settings. Each fragment has a hover
-// toolbar, a right-click menu and keyboard shortcuts (see useReviewKeyboard).
+// toolbar, a right-click menu and keyboard shortcuts (see useReadKeyboard).
 
 import { useState } from 'react'
-import type { Note, ReviewTemplate } from '../types'
+import type { Note, ReadLayout } from '../types'
 import { Empty, TopBar } from '../ui/primitives'
 import { Icon } from '../ui/icons'
 import { contextMenu, type MenuEntry } from '../native/menu'
-import { useReviewKeyboard } from '../hooks/useReviewKeyboard'
+import { useReadKeyboard } from '../hooks/useReadKeyboard'
 import { useScrollProgress } from '../hooks/useScrollProgress'
-import { Fragment, type FragmentActions } from './review/Fragment'
-import { ReviewLayout } from './review/ReviewLayout'
-import { ContentsDrawer } from './review/ContentsDrawer'
-import { FragmentSheet } from './review/FragmentSheet'
+import { Fragment, type FragmentActions } from './read/Fragment'
+import { ReadContent } from './read/ReadContent'
+import { ContentsDrawer } from './read/ContentsDrawer'
+import { FragmentSheet } from './read/FragmentSheet'
 
 interface Props {
-  compiled: Note[]
+  notes: Note[]
   loose?: Note[]
   removedNotes: Note[]
   title?: string
-  template: ReviewTemplate
+  template: ReadLayout
   header?: React.ReactNode
   onEdit: (id: string) => void
   onMove: (id: string, direction: -1 | 1) => void
@@ -31,8 +31,8 @@ interface Props {
   onExit?: () => void
 }
 
-export function ReviewView(props: Props) {
-  const { compiled, loose = [], removedNotes, title = 'Read', template, header, onExit } = props
+export function ReadView(props: Props) {
+  const { notes, loose = [], removedNotes, title = 'Read', template, header, onExit } = props
   const [sheetId, setSheetId] = useState<string | null>(null)
   const [contentsOpen, setContentsOpen] = useState(false)
   const [focusedId, setFocusedId] = useState<string | null>(null)
@@ -50,8 +50,8 @@ export function ReviewView(props: Props) {
     )
   }
 
-  useReviewKeyboard({
-    notes: compiled,
+  useReadKeyboard({
+    notes,
     focusedId,
     setFocusedId,
     paused: !!sheetId || contentsOpen,
@@ -64,12 +64,12 @@ export function ReviewView(props: Props) {
 
   // Right-click uses the system's context menu; the web build has none, so it falls back to the sheet.
   const openMenu = (note: Note) => {
-    const index = compiled.indexOf(note)
+    const index = notes.indexOf(note)
     const entries: MenuEntry[] = [
       { label: 'Edit', action: () => props.onEdit(note.id) },
       'separator',
       { label: 'Move up', action: () => props.onMove(note.id, -1), enabled: index > 0 },
-      { label: 'Move down', action: () => props.onMove(note.id, 1), enabled: index < compiled.length - 1 },
+      { label: 'Move down', action: () => props.onMove(note.id, 1), enabled: index < notes.length - 1 },
       'separator',
       { label: 'Take out of the read', action: () => props.onRemove(note.id) },
     ]
@@ -94,16 +94,16 @@ export function ReviewView(props: Props) {
   const renderFragment = (note: Note, options?: { card?: boolean }) => (
     <Fragment
       note={note}
-      position={compiled.indexOf(note)}
-      total={compiled.length}
+      position={notes.indexOf(note)}
+      total={notes.length}
       highlighted={focusedId === note.id || sheetId === note.id}
       card={options?.card}
       actions={fragmentActions}
     />
   )
 
-  const sheetNote = compiled.find((note) => note.id === sheetId)
-  const sheetIndex = sheetNote ? compiled.indexOf(sheetNote) : -1
+  const sheetNote = notes.find((note) => note.id === sheetId)
+  const sheetIndex = sheetNote ? notes.indexOf(sheetNote) : -1
   // Run a sheet action on the note it was opened for, then close the sheet.
   const fromSheet = (action: (id: string) => void) => () => {
     if (sheetId) action(sheetId)
@@ -114,10 +114,10 @@ export function ReviewView(props: Props) {
     <div className="page pb-36 view-enter">
       <TopBar
         title={title}
-        sub={`${compiled.length} ${compiled.length === 1 ? 'fragment' : 'fragments'}`}
+        sub={`${notes.length} ${notes.length === 1 ? 'fragment' : 'fragments'}`}
         onBack={onExit}
       >
-        {(compiled.length > 0 || loose.length > 0 || removedNotes.length > 0) && (
+        {(notes.length > 0 || loose.length > 0 || removedNotes.length > 0) && (
           <button onClick={() => setContentsOpen(true)} aria-label="Contents" className="icon-btn">
             <Icon.chapters />
           </button>
@@ -134,19 +134,19 @@ export function ReviewView(props: Props) {
         }}
       />
 
-      {compiled.length === 0 ? (
+      {notes.length === 0 ? (
         <Empty icon={<Icon.read />} title="Nothing to read yet">
           Fragments that keep their date-and-time title show up here, one after another.
         </Empty>
       ) : (
         <article className="reading pb-10 text-[19px]">
-          <ReviewLayout template={template} notes={compiled} renderFragment={renderFragment} />
+          <ReadContent template={template} notes={notes} renderFragment={renderFragment} />
         </article>
       )}
 
       {contentsOpen && (
         <ContentsDrawer
-          notes={compiled}
+          notes={notes}
           loose={loose}
           removed={removedNotes}
           onClose={() => setContentsOpen(false)}
@@ -164,7 +164,7 @@ export function ReviewView(props: Props) {
         key={sheetId ?? 'none'}
         note={sheetNote}
         atTop={sheetIndex === 0}
-        atBottom={sheetIndex === compiled.length - 1}
+        atBottom={sheetIndex === notes.length - 1}
         onClose={() => setSheetId(null)}
         onEdit={fromSheet(props.onEdit)}
         onUp={fromSheet((id) => props.onMove(id, -1))}
