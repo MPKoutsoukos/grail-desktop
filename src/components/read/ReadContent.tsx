@@ -3,7 +3,7 @@
 
 import { Fragment as KeyedFragment, type ReactNode } from 'react'
 import { format } from 'date-fns'
-import type { Note, ReviewTemplate } from '../../types'
+import type { Note, ReadLayout } from '../../types'
 import { Icon } from '../../ui/icons'
 
 type RenderFragment = (note: Note, options?: { card?: boolean }) => ReactNode
@@ -11,12 +11,12 @@ type RenderFragment = (note: Note, options?: { card?: boolean }) => ReactNode
 const newDay = (notes: Note[], i: number, day: (note: Note) => string) =>
   i === 0 || day(notes[i]) !== day(notes[i - 1])
 
-export function ReviewLayout({
+export function ReadContent({
   template,
   notes,
   renderFragment,
 }: {
-  template: ReviewTemplate
+  template: ReadLayout
   notes: Note[]
   renderFragment: RenderFragment
 }) {

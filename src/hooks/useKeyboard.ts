@@ -13,7 +13,7 @@ export interface KeyboardActions {
   setShortcutsOpen: (open: boolean) => void
 }
 
-const TAB_KEYS = { '1': 'browse', '2': 'review', '3': 'categories' } as const
+const TAB_KEYS = { '1': 'browse', '2': 'read', '3': 'tags' } as const
 
 /** The app-wide keyboard shortcuts (press ? in the app for the list). */
 export function useKeyboard(actions: KeyboardActions) {

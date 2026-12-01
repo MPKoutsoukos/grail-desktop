@@ -2,7 +2,7 @@ import { formatDistanceToNowStrict } from 'date-fns'
 import type { ReactNode } from 'react'
 import type { Note } from '../types'
 import { useImage } from '../hooks/useImage'
-import { categoryName, excerpt, noteKind } from '@grail/core'
+import { tagPageName, excerpt, noteKind } from '@grail/core'
 import { Icon, NoteTypeIcon } from '../ui/icons'
 
 function Thumb({ note }: { note: Note }) {
@@ -16,17 +16,17 @@ function Thumb({ note }: { note: Note }) {
       />
     )
   }
-  const cat = categoryName(note)
+  const tagPage = tagPageName(note)
   return (
     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink text-accent-light">
-      {cat ? <Icon.hash size={20} /> : <NoteTypeIcon type={note.type} size={20} />}
+      {tagPage ? <Icon.hash size={20} /> : <NoteTypeIcon type={note.type} size={20} />}
     </span>
   )
 }
 
 function Label({ note }: { note: Note }) {
   const kind = noteKind(note)
-  if (kind === 'category') return <span className="text-accent-light">category</span>
+  if (kind === 'tagPage') return <span className="text-accent-light">tag page</span>
   if (kind === 'loose') return <span>loose</span>
   return null
 }
@@ -47,8 +47,8 @@ export function NoteList({
     <ul className="space-y-2">
       {notes.map((note) => {
         const kind = noteKind(note)
-        const heading = kind === 'timeline' ? excerpt(note.body, 80) || note.title : note.title || 'Untitled'
-        const sub = kind === 'timeline' ? note.title : excerpt(note.body)
+        const heading = kind === 'dated' ? excerpt(note.body, 80) || note.title : note.title || 'Untitled'
+        const sub = kind === 'dated' ? note.title : excerpt(note.body)
         return (
           <li key={note.id}>
             <button
@@ -80,7 +80,7 @@ export function NoteList({
                     ))}
                     {removedIds?.has(note.id) && (
                       <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] text-paper-dimmer">
-                        out of review
+                        out of Read
                       </span>
                     )}
                   </span>
